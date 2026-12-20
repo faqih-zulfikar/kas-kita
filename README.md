@@ -1,11 +1,12 @@
-# KasKita — Supabase + GitHub
+# KasKita — Supabase + GitHub Pages
 
-Versi web KasKita yang berdiri terpisah dari Google Apps Script. Antarmuka lama dipertahankan; database, login, dan validasi aksi berada di Supabase. Folder ini siap dihubungkan ke GitHub dan Netlify.
+Versi web KasKita yang berdiri terpisah dari Google Apps Script. Antarmuka lama dipertahankan; database, login, dan validasi aksi berada di Supabase. GitHub Actions menerbitkan folder `web/` ke GitHub Pages.
 
 ## Isi proyek
 
-- `web/` — aplikasi statis. Netlify menerbitkan folder ini.
+- `web/` — aplikasi statis yang diterbitkan ke GitHub Pages.
 - `supabase/migrations/` — skema database, kebijakan akses, login, dan API transaksi.
+- `.github/workflows/deploy-pages.yml` — workflow deployment GitHub Pages.
 - `test/` — uji adapter Supabase dan pengamanan konfigurasi.
 
 ## Menjalankan lokal
@@ -63,21 +64,16 @@ Buka `http://localhost:8818` (atau port pada variabel `PORT`). Untuk login, Supa
   where pegawai_id = (select id from kaskita.pegawai where lower(username) = lower('USERNAME'));
   ```
 
-## GitHub dan hosting
+## GitHub Pages
 
-1. Buat repository GitHub kosong, lalu buka folder proyek ini di terminal. Repo Git lokal sudah diinisialisasi.
-2. Hubungkan remote sesuai alamat repository Anda:
+1. Pastikan `web/config.js` berisi Project URL dan publishable key Supabase. Publishable key memang dapat dibaca browser; jangan masukkan `service_role` key, password database, atau password admin.
+2. Di repository GitHub, buka **Settings → Pages**. Pada **Build and deployment**, pilih **GitHub Actions** sebagai source.
+3. Push perubahan ke branch `main`. Workflow `.github/workflows/deploy-pages.yml` otomatis menerbitkan isi folder `web/`.
+4. Setelah workflow **Deploy GitHub Pages** berhasil, buka:
 
-   ```powershell
-   git add .
-   git commit -m "Create KasKita Supabase app"
-   git branch -M main
-   git remote add origin https://github.com/AKUN/REPOSITORY.git
-   git push -u origin main
-   ```
+   `https://faqih-zulfikar.github.io/kas-kita/`
 
-3. Hubungkan repository tersebut ke Netlify. `netlify.toml` sudah menetapkan `web/` sebagai folder publik.
-4. Jangan menyimpan secret/service-role key, password admin, atau data kas di GitHub. `web/config.js` hanya berisi publishable key yang memang digunakan browser.
+   Repo privat mungkin memerlukan paket GitHub yang mendukung GitHub Pages.
 
 ## Data dari KasKita Apps Script
 
@@ -90,4 +86,4 @@ Transaksi pengeluaran dan bukti yang tersimpan di Google Drive perlu dicatat/dip
 - Migration menginisialisasi referensi jenjang/kategori, tetapi tidak membuat akun admin ber-password bawaan.
 - Sebelum deployment publik, isi rekening kas yang benar lewat **Master & Pengaturan**.
 - Perubahan database berikutnya dibuat sebagai migration baru; jangan mengedit migration yang sudah dipakai.
-- Netlify/GitHub remote tidak dibuat otomatis oleh proyek lokal ini.
+- Deployment berjalan otomatis setiap ada push ke `main`.
