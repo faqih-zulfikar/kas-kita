@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.netlify/
+coverage/
+npm-debug.log*
+Thumbs.db

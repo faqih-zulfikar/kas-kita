@@ -1,0 +1,17 @@
+{
+  "name": "kaskita-github-supabase",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KasKita web app backed by Supabase",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}
