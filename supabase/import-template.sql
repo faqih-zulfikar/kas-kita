@@ -1,0 +1,76 @@
+-- TEMPLATE ONLY: statements below are commented out so placeholders cannot be inserted accidentally.
+-- Replace every placeholder, then copy and uncomment the statements you need in Supabase SQL Editor.
+-- Run only after applying the migration and creating the first Super Admin.
+-- Back up the database before importing. IDs and usernames must be unique.
+
+-- Jenjang reference rows J1-J5 and default categories are inserted by the migration.
+-- Add or update jenjang only if the legacy values differ:
+--
+-- insert into kaskita.jenjang (kode, short, label, nominal) values
+--   ('J1', 'KODE_SINGKAT', 'NAMA_JENJANG', 100000)
+-- on conflict (kode) do update set
+--   short = excluded.short,
+--   label = excluded.label,
+--   nominal = excluded.nominal;
+--
+-- Add only custom categories not already seeded:
+--
+-- insert into kaskita.kategori (tipe, nama) values
+--   ('Pengeluaran', 'NAMA_KATEGORI_BARU')
+-- on conflict do nothing;
+
+-- Pegawai:
+-- Use a different temporary password for each account. Legacy passwords are not imported.
+-- Do not insert the Super Admin again if it already exists.
+--
+-- insert into kaskita.pegawai
+--   (id, username, password_hash, nama, jenjang, role, aktif, mulai_aktif)
+-- values
+--   ('P001', 'USERNAME_1',
+--    extensions.crypt('PASSWORD_SEMENTARA_UNIK_1', extensions.gen_salt('bf', 12)),
+--    'NAMA_PEGAWAI_1', 'J1', 'Pegawai', true, '2026-01'),
+--   ('P002', 'USERNAME_2',
+--    extensions.crypt('PASSWORD_SEMENTARA_UNIK_2', extensions.gen_salt('bf', 12)),
+--    'NAMA_PEGAWAI_2', 'J2', 'Pegawai, Bendahara', true, '2026-01');
+
+-- Riwayat jenjang:
+-- pegawai_id and jenjang must already exist. created_by is the existing Super Admin ID.
+--
+-- insert into kaskita.riwayat_jenjang
+--   (id, pegawai_id, jenjang, mulai, ket, created_by)
+-- values
+--   ('RJ001', 'P001', 'J1', '2026-01', 'Data awal', 'ID_SUPERADMIN');
+
+-- Transaksi:
+-- paid_by and updated_by must be existing employee IDs, commonly the Super Admin ID.
+-- Use only the allowed tipe, metode, and status values from the migration.
+-- For monthly dues, periode is a comma-separated list such as '2026-01,2026-02'.
+-- Leave bukti empty when an old receipt is only a private Google Drive link.
+--
+-- insert into kaskita.transaksi
+--   (id, tanggal, tipe, kategori, pegawai_id, paid_by, periode, nominal, metode,
+--    keterangan, bukti, status, catatan, updated_by)
+-- values
+--   ('TX001', '2026-01-10', 'Pemasukan', 'Iuran Kas Bulanan', 'P001',
+--    'ID_SUPERADMIN', '2026-01,2026-02', 200000, 'Transfer',
+--    'Import data lama', '', 'Approved', 'Import awal', 'ID_SUPERADMIN'),
+--   ('TX002', '2026-01-15', 'Pengeluaran', 'Konsumsi Rapat', null,
+--    'ID_SUPERADMIN', '', 150000, 'Tunai',
+--    'Konsumsi rapat', '', 'Approved', 'Import awal', 'ID_SUPERADMIN');
+
+-- Reserve each monthly-dues period in payment_periods as well as transaksi.
+-- Add one row per employee/month for Pending or Approved dues; omit Rejected dues.
+-- Do not duplicate an employee/period pair.
+--
+-- insert into kaskita.payment_periods (pegawai_id, periode, transaksi_id) values
+--   ('P001', '2026-01', 'TX001'),
+--   ('P001', '2026-02', 'TX001');
+
+-- Rekening is stored in kaskita.config, not a separate table.
+--
+-- insert into kaskita.config (key, value, keterangan) values
+--   ('rekBank', 'NAMA_BANK', 'Nama bank rekening kas'),
+--   ('rekNomor', 'NOMOR_REKENING', 'Nomor rekening kas'),
+--   ('rekNama', 'NAMA_PEMILIK', 'Atas nama rekening'),
+--   ('rekNote', 'CATATAN_TRANSFER', 'Catatan transfer')
+-- on conflict (key) do update set value = excluded.value;

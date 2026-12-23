@@ -6,12 +6,18 @@
   "description": "KasKita web app backed by Supabase",
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
+    "build": "node scripts/blogger.mjs build",
+    "siapkan": "node scripts/blogger.mjs siapkan",
+    "impor": "node scripts/impor.mjs",
     "test": "node --test"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.12"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3"
+  },
+  "dependencies": {
+    "postgres": "^3.4.11"
   }
 }

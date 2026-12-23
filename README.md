@@ -1,4 +1,4 @@
-# KasKita — Supabase + GitHub Pages
+# KasKita — Supabase + GitHub Pages / Blogspot
 
 Versi web KasKita yang berdiri terpisah dari Google Apps Script. Antarmuka lama dipertahankan; database, login, dan validasi aksi berada di Supabase. GitHub Actions menerbitkan folder `web/` ke GitHub Pages.
 
@@ -8,6 +8,8 @@ Versi web KasKita yang berdiri terpisah dari Google Apps Script. Antarmuka lama 
 - `supabase/migrations/` — skema database, kebijakan akses, login, dan API transaksi.
 - `.github/workflows/deploy-pages.yml` — workflow deployment GitHub Pages.
 - `test/` — uji adapter Supabase dan pengamanan konfigurasi.
+- `blogger/` dan `scripts/blogger.mjs` — tema pemuat dan skrip terbit versi Blogspot.
+- `scripts/ekspor-gas.js` dan `scripts/impor.mjs` — pemindahan data dari KasKita Apps Script.
 
 ## Menjalankan lokal
 
@@ -52,7 +54,10 @@ Buka `http://localhost:8818` (atau port pada variabel `PORT`). Untuk login, Supa
 - Token sesi acak disimpan dalam bentuk hash dan kedaluwarsa setelah enam jam. Token hanya berada di memori tab browser.
 - Semua tabel berada di schema `kaskita` yang tertutup. Browser hanya diberi akses eksekusi ke satu fungsi RPC yang memvalidasi sesi, peran, dan data.
 - Aplikasi ini menggunakan login username/password khusus KasKita, bukan Supabase Auth. Jangan memberikan akses SQL Editor atau service-role key ke pengguna.
-- Tidak ada menu reset kata sandi di UI. Admin proyek dapat mengubah kata sandi melalui SQL Editor:
+- Setiap pengguna bisa mengganti sandinya sendiri lewat tombol kunci di header (atau **Ganti Kata Sandi** di sidebar). Sandi lama wajib benar, sandi baru minimal 8 karakter, dan sesi di perangkat lain ditutup. Pengguna yang masuk dengan sandi bawaan versi lama langsung diminta menggantinya.
+- Lima kali salah sandi (saat login atau saat ganti sandi) mengunci akun selama lima menit. Penguncian ini baru benar-benar aktif sejak migration `20261223000000_ganti_sandi.sql`.
+- Pegawai yang lupa sandi: Super Admin membuka **Master & Pengaturan**, lalu menekan **Reset Sandi** di baris pegawai itu. Server membuat sandi sementara acak yang ditampilkan sekali, menutup semua sesi pegawai itu, membuka kunciannya, dan meminta pegawai mengganti sandi saat login berikutnya. Super Admin tidak bisa mereset akunnya sendiri dari sini; gunakan menu Ganti Kata Sandi.
+- Bila tidak ada Super Admin yang bisa masuk, admin proyek dapat mengubah kata sandi melalui SQL Editor:
 
   ```sql
   update kaskita.pegawai
@@ -75,11 +80,53 @@ Buka `http://localhost:8818` (atau port pada variabel `PORT`). Untuk login, Supa
 
    Repo privat mungkin memerlukan paket GitHub yang mendukung GitHub Pages.
 
+## Blogspot
+
+Versi Blogspot memakai database dan RPC Supabase yang sama dengan GitHub Pages. Tema Blogger hanya berisi pemuat kecil. Halaman aplikasi (`app.html`) disimpan di bucket publik Supabase Storage `kaskita-web`, jadi pembaruan aplikasi tidak perlu mengganti tema.
+
+| Bagian | Tempat |
+|---|---|
+| Tema pemuat | Blogger (`dist/tema-blogger.xml`, sumber `blogger/tema-blogger.xml`) |
+| Halaman aplikasi | Supabase Storage, bucket publik `kaskita-web` (dibuat dari `web/`) |
+| Data, login, validasi | Postgres schema `kaskita` + RPC `kaskita_api` (migration di atas) |
+
+Pemasangan pertama:
+
+1. Selesaikan langkah **Menyiapkan Supabase** di atas.
+2. Salin `.env.example` menjadi `.env`, lalu isi `SUPABASE_SECRET_KEY` (Supabase → Project Settings → API Keys → Secret keys). Kunci ini hanya dipakai di komputer untuk mengunggah halaman dan tidak ikut ke browser.
+3. Jalankan `npm run siapkan`. Perintah ini membuat bucket `kaskita-web` bila belum ada, lalu mengunggah `dist/app.html`.
+4. Buat blog khusus untuk aplikasi ini (temanya akan diganti seluruhnya). Di Blogger buka **Tema → panah di samping Sesuaikan → Edit HTML**, ganti seluruh isinya dengan `dist/tema-blogger.xml`, lalu simpan. Bila ada pilihan tema seluler, pilih **Desktop**.
+
+Setiap kali `web/` berubah, jalankan `npm run siapkan` lagi. Tema perlu ditempel ulang hanya bila `supabaseUrl` di `web/config.js` berubah. `npm run build` membuat isi `dist/` tanpa mengunggah apa pun.
+
+Catatan: `app.html` dapat dibuka siapa saja tanpa login (sama seperti GitHub Pages), tetapi hanya berisi tampilan dan publishable key. Semua data tetap dilindungi RPC.
+
 ## Data dari KasKita Apps Script
 
-Database versi lama tidak diubah. Untuk memindahkan akun dan pembayaran awal, gunakan fitur **Import Excel** di aplikasi baru. Unduh template dari aplikasi, isi password awal yang berbeda dan kuat untuk setiap pegawai, lalu impor. Saldo awal dan iuran yang ada pada sheet `Pembayaran_Awal` ikut dimasukkan. Periksa hasil import sebelum mengalihkan pengguna.
+Seluruh isi spreadsheet lama bisa dipindahkan sekaligus: pengaturan, jenjang, kategori, pegawai, riwayat jenjang, transaksi (termasuk foto bukti dari Google Drive), notifikasi, dan log audit. Spreadsheet dan Drive lama hanya dibaca, tidak diubah.
 
-Transaksi pengeluaran dan bukti yang tersimpan di Google Drive perlu dicatat/dipindahkan secara terpisah; versi ini tidak mengakses Spreadsheet atau Drive lama. Logo dan bukti baru disimpan sebagai data URL di database Supabase, sehingga sebaiknya unggah gambar yang sudah diperkecil.
+1. **Pasang migration sandi lama.** Jalankan isi `supabase/migrations/20261222000000_sandi_lama.sql`, lalu `20261223000000_ganti_sandi.sql`, di SQL Editor Supabase. Migration ini membuat login menerima hash sandi versi Apps Script dan menggantinya dengan bcrypt begitu pegawai berhasil masuk.
+2. **Ekspor.** Di proyek Apps Script lama, tambahkan file skrip baru, tempel isi `scripts/ekspor-gas.js`, jalankan `eksporKasKita`, lalu unduh `ekspor-kaskita.json` dari Google Drive ke folder ini. Hapus file skrip itu dari proyek Apps Script.
+3. **Isi `SUPABASE_DB_URL`** di `.env` (Supabase → tombol **Connect** → **Session pooler**).
+4. **Uji coba:** `npm run impor -- ekspor-kaskita.json --cek`. Semua langkah dijalankan lalu dibatalkan, sehingga database tidak berubah. Periksa jumlah data dan daftar peringatan.
+5. **Impor:** `npm run impor -- ekspor-kaskita.json`. Catat sandi sementara yang ditampilkan.
+6. Hapus `ekspor-kaskita.json` dari komputer dan dari Google Drive karena berisi data pegawai, hash sandi, dan foto bukti.
+
+Aturan impor:
+
+- Pegawai tetap memakai sandi lamanya. Akun yang sandinya kosong atau masih sandi bawaan (`super2026`, `kas123`) mendapat sandi sementara acak. Tambahkan `--sandi-bawaan` bila akun bersandi bawaan memang boleh tetap memakainya; ingatkan pegawai untuk menggantinya.
+- Akun yang username-nya sudah ada di Supabase tidak ditimpa: akun Supabase itu dipakai, dan transaksi lamanya dihubungkan ke akun tersebut.
+- Impor menolak berjalan bila Supabase sudah berisi transaksi. Tambahkan `--ganti` hanya bila pegawai, transaksi, riwayat, notifikasi, dan log audit di Supabase memang boleh dihapus dan diganti data lama.
+- Nilai contoh bawaan Apps Script (nama "KasKantor Pro" dan rekening contoh `123-00-9876543-2`) tidak disalin.
+- Baris yang rusak (tanggal tidak valid, nominal nol, pegawai tidak ditemukan) dilewati dan dicantumkan di daftar peringatan. Foto bukti di atas 5 MB atau yang tidak bisa dibuka juga dicantumkan.
+
+Untuk menambah akun dan pembayaran awal secara manual, fitur **Import Excel** di aplikasi dan [supabase/import-template.sql](./supabase/import-template.sql) tetap bisa dipakai. Logo dan bukti disimpan sebagai data URL di database Supabase, jadi sebaiknya unggah gambar yang sudah diperkecil.
+
+## Latar halaman login
+
+Bendahara atau Super Admin mengatur gambar latar halaman login di **Master & Pengaturan → Latar Halaman Login**: tambah (bisa beberapa sekaligus), geser urutan, dan hapus. Satu gambar tampil diam; dua gambar atau lebih berganti tiap 5 detik. Maksimal 6 gambar. Gambar diperkecil di browser (sisi terpanjang 1920 px, JPEG) dan disimpan di tabel `kaskita.login_backgrounds`. Halaman login memuat gambar pertama lebih dulu, sisanya menyusul, sehingga form tetap cepat tampil. Tanpa gambar, latar memakai gradasi warna tema.
+
+Gambar latar dapat dilihat siapa saja yang membuka halaman login, jadi jangan memakai foto yang berisi data pribadi.
 
 ## Catatan operasional
 

@@ -170,6 +170,50 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
 
+    /* ===== Halaman login: latar slider + kartu kaca ===== */
+    .login-screen { background: var(--bg-app); }
+    .login-bg { position: absolute; inset: 0; overflow: hidden; }
+    .login-fallback { position: absolute; inset: 0; }
+    .login-blob { position: absolute; border-radius: 9999px; filter: blur(60px); opacity: .45; animation: login-float 14s ease-in-out infinite; }
+    .login-blob-1 { width: 42vmax; height: 42vmax; background: #FDE047; top: -12vmax; left: -10vmax; }
+    .login-blob-2 { width: 36vmax; height: 36vmax; background: #FB923C; bottom: -14vmax; right: -8vmax; animation-delay: -7s; }
+    .login-slide { position: absolute; inset: -2%; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.4s ease; will-change: opacity, transform; }
+    .login-slide.is-active { opacity: 1; animation: login-kenburns 9s ease-out forwards; }
+    .login-scrim { position: absolute; inset: 0; background:
+      linear-gradient(180deg, rgba(2,6,23,.72) 0%, rgba(2,6,23,.45) 30%, rgba(2,6,23,.10) 55%, rgba(2,6,23,.70) 100%); }
+    @media (min-width: 1024px) {
+      .login-scrim { background: linear-gradient(90deg, rgba(2,6,23,.70) 0%, rgba(2,6,23,.30) 45%, rgba(2,6,23,.05) 65%, rgba(2,6,23,.35) 100%); }
+    }
+    .login-screen:not(.has-bg) .login-scrim { background: rgba(2,6,23,.10); }
+    .login-card {
+      background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+      border: 1px solid color-mix(in srgb, #FFFFFF 45%, transparent);
+      box-shadow: 0 30px 80px -20px rgba(2,6,23,.55);
+      animation: login-pop .6s cubic-bezier(.2,.9,.3,1.25) both;
+    }
+    .login-chip { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .9rem; border-radius: 9999px;
+      background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      font-size: .8rem; font-weight: 700; }
+    .login-wave { display: inline-block; transform-origin: 70% 70%; animation: login-wave 2.4s ease-in-out infinite; }
+    .login-tagline { transition: opacity .4s ease, transform .4s ease; }
+    .login-tagline.is-swapping { opacity: 0; transform: translateY(6px); }
+    .login-hero-title { text-shadow: 0 4px 24px rgba(2,6,23,.45); }
+    .login-dot { height: .5rem; width: .5rem; border-radius: 9999px; background: rgba(255,255,255,.5); transition: width .3s ease, background .3s ease; }
+    .login-dot.is-active { width: 1.75rem; background: #FFFFFF; }
+    .login-input { padding-left: 2.6rem !important; }
+    .login-input-icon { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    #btn-login-submit { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); }
+    #btn-login-submit:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    #btn-login-submit:active { transform: translateY(0) scale(.99); }
+    @keyframes login-kenburns { from { transform: scale(1.02); } to { transform: scale(1.10); } }
+    @keyframes login-float { 0%,100% { transform: translate(0,0); } 50% { transform: translate(3vmax, 2vmax); } }
+    @keyframes login-pop { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes login-wave { 0%,60%,100% { transform: rotate(0); } 10%,30% { transform: rotate(16deg); } 20%,40% { transform: rotate(-8deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .login-slide, .login-slide.is-active, .login-blob, .login-card, .login-wave { animation: none !important; transition: opacity .2s linear; }
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
@@ -198,51 +242,86 @@
   </div>
 
   <!-- ==================== SCREEN 1: LOGIN VIEW ==================== -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-app">
-    <div class="w-full max-w-md bg-surface border border-theme rounded-3xl shadow-xl overflow-hidden">
-      <div id="login-header-banner" class="themed-banner p-6 text-center relative transition-all">
-        <!-- Logo Landscape 3:1 (Full Width saat kustom diunggah, atau Default Icon) -->
-        <div id="login-logo-box" class="w-full mx-auto flex items-center justify-center">
-          <div class="w-14 h-14 mb-3 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white shadow-inner">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm-4 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
-            </svg>
+  <div id="login-screen" class="login-screen relative min-h-screen overflow-hidden">
+    <!-- Latar: gambar dari Master & Pengaturan, berganti tiap 5 detik. Tanpa gambar: gradasi warna tema. -->
+    <div class="login-bg" aria-hidden="true">
+      <div class="login-fallback themed-banner"></div>
+      <span class="login-blob login-blob-1"></span>
+      <span class="login-blob login-blob-2"></span>
+      <div id="login-slide-a" class="login-slide"></div>
+      <div id="login-slide-b" class="login-slide"></div>
+      <div class="login-scrim"></div>
+    </div>
+
+    <div class="relative z-10 min-h-screen flex flex-col lg:flex-row">
+      <!-- Sisi kiri / atas: identitas, salam, slogan -->
+      <section class="flex-1 flex flex-col justify-between gap-6 p-5 sm:p-10 text-white">
+        <div class="flex items-center gap-3">
+          <div id="login-icon-box" class="w-11 h-11 rounded-2xl bg-white/20 border border-white/30 backdrop-blur-sm flex items-center justify-center overflow-hidden shrink-0"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm-4 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" /></svg></div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-lg leading-tight brand-title-text login-hero-title">KasKita</div>
+            <div class="text-xs opacity-90 truncate brand-subtitle-text">Uang Kas Kantor &amp; Jenjang</div>
           </div>
         </div>
-        <div id="login-brand-text-wrap">
-          <h1 class="text-xl font-extrabold tracking-tight brand-title-text">KasKita</h1>
-          <p class="text-xs opacity-90 mt-1 brand-subtitle-text">Sistem Uang Kas Kantor, Iuran Berjenjang & Transparansi</p>
-        </div>
-      </div>
 
-      <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-muted mb-1.5">NIP / Username</label>
-          <input type="text" id="login-username" required placeholder="Masukkan NIP atau username" class="w-full px-4 py-2.5 rounded-xl border text-sm font-medium" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-muted mb-1.5">Kata Sandi</label>
-          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border text-sm font-medium" />
+        <div class="max-w-xl">
+          <span class="login-chip"><span class="login-wave">👋</span><span id="login-greeting">Selamat datang</span></span>
+          <h2 class="mt-4 text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight login-hero-title">Kas bareng,<br />seru bareng.</h2>
+          <p id="login-tagline" class="login-tagline mt-3 text-sm sm:text-lg font-medium opacity-95 login-hero-title">Kas rapi, kebersamaan makin seru 🎉</p>
         </div>
 
-        <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
-          <span>Masuk ke Aplikasi</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
-        </button>
+        <div id="login-dots" class="hidden lg:flex items-center gap-2" role="tablist" aria-label="Pilih gambar latar"></div>
+      </section>
 
-        <div class="pt-2 border-t border-theme flex items-center justify-between text-[11px] text-muted">
-          <span>🔒 Privasi Iuran Terlindungi RBAC</span>
-          <div class="flex items-center gap-1.5" title="Ganti Tema Warna">
-            <button type="button" onclick="setTheme('biru')" title="Tema Biru" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#00717D]"></button>
-            <button type="button" onclick="setTheme('hitam')" title="Tema Hitam" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#0F172A]"></button>
-            <button type="button" onclick="setTheme('pink')" title="Tema Pink" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#DB2777]"></button>
-            <button type="button" onclick="setTheme('ramadan')" title="Tema Ramadan" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#059669]"></button>
-            <button type="button" onclick="setTheme('lebaran')" title="Tema Lebaran" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#16A34A]"></button>
-            <button type="button" onclick="setTheme('natal')" title="Tema Natal" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#B91C1C]"></button>
-            <button type="button" onclick="setTheme('hariuang')" title="Tema Hari Uang" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#005FAC]"></button>
+      <!-- Sisi kanan / bawah: kartu login -->
+      <section class="w-full lg:w-[480px] flex items-end sm:items-center justify-center p-4 pb-6 sm:p-8">
+        <div class="login-card w-full max-w-md rounded-[28px]">
+          <div id="login-header-banner" class="px-6 pt-6 text-center">
+            <div id="login-logo-box" class="hidden"></div>
+            <h1 class="text-xl font-extrabold text-main tracking-tight">Masuk ke <span class="brand-title-text">KasKita</span></h1>
+            <p class="text-xs text-muted mt-1">Pakai NIP atau username yang diberikan Bendahara.</p>
           </div>
+
+          <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4" autocomplete="on">
+            <div>
+              <label for="login-username" class="block text-xs font-semibold text-muted mb-1.5">NIP / Username</label>
+              <div class="relative">
+                <svg class="login-input-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                <input type="text" id="login-username" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan NIP atau username" class="login-input w-full px-4 py-3 rounded-2xl border text-sm font-medium" />
+              </div>
+            </div>
+            <div>
+              <label for="login-password" class="block text-xs font-semibold text-muted mb-1.5">Kata Sandi</label>
+              <div class="relative">
+                <svg class="login-input-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••" class="login-input w-full pl-4 pr-12 py-3 rounded-2xl border text-sm font-medium" />
+                <button type="button" id="btn-login-eye" onclick="toggleLoginPassword()" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-xl text-muted hover:text-main" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                </button>
+              </div>
+              <p id="login-capslock" class="hidden mt-1.5 text-[11px] font-semibold text-amber-600">⇪ Caps Lock sedang aktif</p>
+            </div>
+
+            <button type="submit" id="btn-login-submit" class="w-full py-3.5 rounded-2xl text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+              <span>Masuk Sekarang</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+            </button>
+
+            <div class="pt-3 border-t border-theme flex items-center justify-between gap-3 text-[11px] text-muted">
+              <span>🔒 Lupa sandi? Hubungi admin.</span>
+              <div class="flex items-center gap-1.5" title="Ganti tema warna">
+            <button type="button" onclick="setTheme('biru')" data-theme-btn="biru" title="Tema Biru" aria-label="Tema Biru" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#00717D]"></button>
+            <button type="button" onclick="setTheme('hitam')" data-theme-btn="hitam" title="Tema Hitam" aria-label="Tema Hitam" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#0F172A]"></button>
+            <button type="button" onclick="setTheme('pink')" data-theme-btn="pink" title="Tema Pink" aria-label="Tema Pink" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#DB2777]"></button>
+            <button type="button" onclick="setTheme('ramadan')" data-theme-btn="ramadan" title="Tema Ramadan" aria-label="Tema Ramadan" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#059669]"></button>
+            <button type="button" onclick="setTheme('lebaran')" data-theme-btn="lebaran" title="Tema Lebaran" aria-label="Tema Lebaran" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#16A34A]"></button>
+            <button type="button" onclick="setTheme('natal')" data-theme-btn="natal" title="Tema Natal" aria-label="Tema Natal" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#B91C1C]"></button>
+            <button type="button" onclick="setTheme('hariuang')" data-theme-btn="hariuang" title="Tema Hari Uang" aria-label="Tema Hari Uang" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#005FAC]"></button>
+              </div>
+            </div>
+          </form>
         </div>
-      </form>
+      </section>
     </div>
   </div>
 
@@ -314,6 +393,11 @@
           </div>
         </div>
 
+        <button onclick="openAccountModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-main hover:bg-surface-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
+          <span>Ganti Kata Sandi</span>
+        </button>
+
         <button onclick="logoutApp()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-500/10 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
           <span>Keluar Akun</span>
@@ -345,6 +429,11 @@
             <button onclick="togglePrivacyMode()" id="btn-privacy-toggle" class="px-3 py-2 rounded-xl border border-theme bg-surface hover:bg-surface-2 text-xs font-semibold text-main flex items-center gap-1.5 transition" title="Sembunyikan/Tampilkan Nominal Rupiah">
               <svg id="icon-eye-open" class="w-4 h-4 text-primary-theme" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
               <span class="hidden sm:inline" id="lbl-privacy">Sembunyikan Nominal</span>
+            </button>
+
+            <!-- Akun Saya: ganti sandi & keluar (satu-satunya jalan keluar akun di HP) -->
+            <button onclick="openAccountModal()" class="p-2 rounded-xl border border-theme bg-surface hover:bg-surface-2 text-main transition" title="Akun Saya: ganti kata sandi & keluar" aria-label="Akun Saya">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
             </button>
 
             <!-- Notifikasi Bell -->
@@ -904,6 +993,21 @@
             </form>
           </div>
 
+          <!-- Latar Halaman Login (slider) -->
+          <div class="bg-surface border border-theme rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="font-bold text-base text-main">Latar Halaman Login</h2>
+                <p class="text-xs text-muted">Satu gambar tampil diam; dua gambar atau lebih berganti tiap 5 detik. Maksimal 6 gambar, otomatis diperkecil sebelum diunggah.</p>
+              </div>
+              <label id="btn-upload-latar" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-sm cursor-pointer hover:opacity-90">
+                🖼️ Tambah Gambar
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="handleLoginBackgroundUpload(this)" class="hidden" />
+              </label>
+            </div>
+            <div id="login-bg-admin" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+          </div>
+
           <!-- Master Pegawai & Kenaikan Jenjang -->
           <div class="bg-surface border border-theme rounded-2xl p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -1279,6 +1383,81 @@
     </div>
   </div>
 
+  <!-- MODAL: AKUN SAYA (GANTI KATA SANDI) -->
+  <div id="modal-akun" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-surface border border-theme rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-theme">
+        <div class="min-w-0">
+          <h3 class="font-extrabold text-base text-main">Akun Saya</h3>
+          <p id="akun-identitas" class="text-xs text-muted truncate"></p>
+        </div>
+        <button onclick="closeModal('modal-akun')" class="p-2 rounded-xl hover:bg-surface-2 text-muted" aria-label="Tutup">✕</button>
+      </div>
+      <div id="akun-peringatan-bawaan" class="hidden mt-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-main">
+        <strong>Anda masih memakai kata sandi bawaan atau sementara.</strong> Ganti sekarang dengan sandi yang hanya Anda ketahui.
+      </div>
+      <form id="form-ganti-sandi" onsubmit="submitChangePassword(event)" class="mt-4 space-y-3">
+        <div>
+          <label for="akun-sandi-lama" class="block text-xs font-bold text-muted mb-1">Kata Sandi Saat Ini</label>
+          <input type="password" id="akun-sandi-lama" required autocomplete="current-password" class="w-full px-3.5 py-2 rounded-xl border text-xs" />
+        </div>
+        <div>
+          <label for="akun-sandi-baru" class="block text-xs font-bold text-muted mb-1">Kata Sandi Baru</label>
+          <input type="password" id="akun-sandi-baru" required minlength="8" maxlength="72" autocomplete="new-password" class="w-full px-3.5 py-2 rounded-xl border text-xs" />
+          <p class="text-[11px] text-muted mt-1">Minimal 8 karakter dan berbeda dari kata sandi lama.</p>
+        </div>
+        <div>
+          <label for="akun-sandi-ulang" class="block text-xs font-bold text-muted mb-1">Ulangi Kata Sandi Baru</label>
+          <input type="password" id="akun-sandi-ulang" required minlength="8" maxlength="72" autocomplete="new-password" class="w-full px-3.5 py-2 rounded-xl border text-xs" />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-muted cursor-pointer select-none">
+          <input type="checkbox" onchange="toggleAccountPasswordVisibility(this.checked)" class="rounded" />
+          Tampilkan kata sandi
+        </label>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="logoutApp()" class="px-4 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-500/10">Keluar Akun</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('modal-akun')" class="px-4 py-2 rounded-xl border border-theme text-xs font-bold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold">Simpan Sandi Baru</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RESET SANDI PEGAWAI (KHUSUS SUPER ADMIN) -->
+  <div id="modal-reset-sandi" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-surface border border-theme rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-theme">
+        <h3 class="font-extrabold text-base text-main">Reset Sandi Pegawai</h3>
+        <button onclick="closeResetPasswordModal()" class="p-2 rounded-xl hover:bg-surface-2 text-muted" aria-label="Tutup">✕</button>
+      </div>
+      <div id="reset-sandi-konfirmasi" class="mt-4 space-y-3 text-xs text-main">
+        <p>Buat sandi sementara baru untuk <strong id="reset-sandi-nama"></strong> (<span id="reset-sandi-username" class="font-mono"></span>)?</p>
+        <ul class="list-disc pl-5 text-muted space-y-1">
+          <li>Sandi lamanya langsung tidak berlaku.</li>
+          <li>Semua sesi pegawai ini ditutup dan kunciannya (bila salah sandi 5 kali) dibuka.</li>
+          <li>Saat login berikutnya, pegawai diminta mengganti sandi sementara.</li>
+        </ul>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeResetPasswordModal()" class="px-4 py-2 rounded-xl border border-theme text-xs font-bold">Batal</button>
+          <button type="button" id="btn-reset-sandi" onclick="submitResetPassword()" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Reset Sandi</button>
+        </div>
+      </div>
+      <div id="reset-sandi-hasil" class="hidden mt-4 space-y-3 text-xs text-main">
+        <p>Sandi sementara untuk <strong id="reset-sandi-hasil-nama"></strong>:</p>
+        <div class="flex items-center gap-2">
+          <code id="reset-sandi-nilai" class="flex-1 px-3 py-2.5 rounded-xl bg-surface-2 border border-theme font-mono text-base font-bold tracking-wide select-all break-all"></code>
+          <button type="button" onclick="copyResetPassword()" class="px-3 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shrink-0">Salin</button>
+        </div>
+        <p class="text-muted">Sampaikan sandi ini langsung ke pegawai yang bersangkutan. Sandi hanya ditampilkan sekali dan tidak bisa dilihat lagi setelah jendela ini ditutup.</p>
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="closeResetPasswordModal()" class="px-4 py-2 rounded-xl border border-theme text-xs font-bold">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 8: TAMBAH / EDIT REFERENSI JENJANG & TARIF -->
   <div id="modal-jenjang" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-surface border border-theme rounded-3xl max-w-md w-full p-6 shadow-2xl">
@@ -1591,22 +1770,23 @@
       if (titleInput) titleInput.value = STATE.branding.title;
       if (subInput) subInput.value = STATE.branding.subtitle;
 
-      const loginBanner = document.getElementById('login-header-banner');
+      // Logo 3:1 tampil di atas kartu login; tanpa logo, kartu cukup berisi judul.
       const loginLogoBox = document.getElementById('login-logo-box');
       if (loginLogoBox) {
-        if (STATE.branding.logoLandscape) {
-          if (loginBanner) loginBanner.className = 'themed-banner p-0 pb-5 text-center relative transition-all';
-          loginLogoBox.innerHTML = `<img src="${STATE.branding.logoLandscape}" alt="Logo" class="w-full aspect-[3/1] object-cover mb-4 shadow-sm" />`;
-        } else {
-          if (loginBanner) loginBanner.className = 'themed-banner p-6 text-center relative transition-all';
-          loginLogoBox.innerHTML = `<div class="w-14 h-14 mb-3 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white shadow-inner"><svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm-4 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" /></svg></div>`;
-        }
+        loginLogoBox.classList.toggle('hidden', !STATE.branding.logoLandscape);
+        loginLogoBox.innerHTML = STATE.branding.logoLandscape
+          ? `<img src="${STATE.branding.logoLandscape}" alt="Logo" class="w-full max-w-[280px] mx-auto aspect-[3/1] object-contain mb-3" />`
+          : '';
       }
 
       const defaultWalletSvg = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm-4 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" /></svg>`;
       const sqHtml = STATE.branding.logoSquare
         ? `<img src="${STATE.branding.logoSquare}" alt="Icon" class="w-full h-full object-cover" />`
         : defaultWalletSvg;
+      const loginIcon = document.getElementById('login-icon-box');
+      if (loginIcon) loginIcon.innerHTML = STATE.branding.logoSquare
+        ? `<img src="${STATE.branding.logoSquare}" alt="" class="w-full h-full object-cover" />`
+        : `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm-4 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" /></svg>`;
       const sbIcon = document.getElementById('sidebar-icon-box');
       const mbIcon = document.getElementById('mobile-icon-box');
       if (sbIcon) sbIcon.innerHTML = sqHtml;
@@ -1678,6 +1858,276 @@
       return false;
     };
 
+    function openAccountModal() {
+      const u = STATE.currentUser;
+      document.getElementById('form-ganti-sandi').reset();
+      toggleAccountPasswordVisibility(false);
+      document.getElementById('akun-identitas').textContent = u ? `${u.nama} · ${u.username || ''}` : '';
+      document.getElementById('akun-peringatan-bawaan').classList.toggle('hidden', !STATE.usingDefaultPassword);
+      openModal('modal-akun');
+      setTimeout(() => document.getElementById('akun-sandi-lama')?.focus(), 50);
+    }
+
+    function toggleAccountPasswordVisibility(show) {
+      ['akun-sandi-lama', 'akun-sandi-baru', 'akun-sandi-ulang'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.type = show ? 'text' : 'password';
+      });
+      const cb = document.querySelector('#form-ganti-sandi input[type="checkbox"]');
+      if (cb) cb.checked = !!show;
+    }
+
+    async function submitChangePassword(e) {
+      e.preventDefault();
+      const form = e.target;
+      const lama = document.getElementById('akun-sandi-lama').value;
+      const baru = document.getElementById('akun-sandi-baru').value;
+      const ulang = document.getElementById('akun-sandi-ulang').value;
+      if (baru.length < 8) { showToast('Kata sandi baru minimal 8 karakter.', 'error'); return; }
+      if (baru !== ulang) { showToast('Ulangi kata sandi baru tidak sama.', 'error'); return; }
+      if (baru === lama) { showToast('Kata sandi baru harus berbeda dari kata sandi lama.', 'error'); return; }
+
+      const btn = form.querySelector('button[type="submit"]');
+      setBtnBusy(btn, true);
+      const res = await callServer('changePasswordServer', lama, baru);
+      setBtnBusy(btn, false);
+      if (!res.success) return;
+      STATE.usingDefaultPassword = false;
+      form.reset();
+      toggleAccountPasswordVisibility(false);
+      closeModal('modal-akun');
+      showToast('Kata sandi berhasil diganti. Gunakan sandi baru saat login berikutnya.', 'success');
+    }
+
+    // =========================================================================
+    // HALAMAN LOGIN: SLIDER LATAR, SALAM, SLOGAN
+    // =========================================================================
+    const LOGIN_TAGLINES = [
+      'Kas rapi, kebersamaan makin seru 🎉',
+      'Iuran lancar, kegiatan makin sering 🏞️',
+      'Transparan dari setoran sampai pengeluaran 🔍',
+      'Bayar tepat waktu, kumpulkan bintangnya ⭐',
+      'Satu tim, satu kas, banyak cerita 📸'
+    ];
+    const LOGIN_BG = { ids: [], cache: new Map(), index: 0, tagline: 0, generation: 0, timer: null, activeLayer: 'a' };
+
+    function loginScreenVisible() {
+      const el = document.getElementById('login-screen');
+      return !!el && !el.classList.contains('hidden') && !document.hidden;
+    }
+
+    function updateLoginGreeting() {
+      const h = new Date().getHours();
+      const salam = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
+      const el = document.getElementById('login-greeting');
+      if (el) el.textContent = `${salam}, semangat hari ini!`;
+    }
+
+    async function fetchLoginBackground(id) {
+      if (LOGIN_BG.cache.has(id)) return LOGIN_BG.cache.get(id);
+      try {
+        // Dipanggil langsung (bukan callServer) agar gagal memuat gambar tidak memunculkan toast.
+        const res = await window.KasKitaApi.call('getLoginBackground', '', id);
+        if (res && res.success && res.gambar) { LOGIN_BG.cache.set(id, res.gambar); return res.gambar; }
+      } catch (e) { console.warn('Latar login gagal dimuat', e); }
+      return '';
+    }
+
+    function showLoginSlide(index) {
+      const url = LOGIN_BG.cache.get(LOGIN_BG.ids[index]);
+      if (!url) return;
+      LOGIN_BG.index = index;
+      const next = LOGIN_BG.activeLayer === 'a' ? 'b' : 'a';
+      const nextEl = document.getElementById('login-slide-' + next);
+      const prevEl = document.getElementById('login-slide-' + LOGIN_BG.activeLayer);
+      if (!nextEl || !prevEl) return;
+      nextEl.style.backgroundImage = `url("${url}")`;
+      nextEl.classList.remove('is-active');
+      void nextEl.offsetWidth; // mulai ulang animasi zoom
+      nextEl.classList.add('is-active');
+      prevEl.classList.remove('is-active');
+      LOGIN_BG.activeLayer = next;
+      renderLoginDots();
+    }
+
+    function renderLoginDots() {
+      const box = document.getElementById('login-dots');
+      if (!box) return;
+      const n = LOGIN_BG.ids.length;
+      box.innerHTML = n > 1 ? LOGIN_BG.ids.map((id, i) =>
+        `<button type="button" onclick="goToLoginSlide(${i})" class="login-dot ${i === LOGIN_BG.index ? 'is-active' : ''}" role="tab" aria-selected="${i === LOGIN_BG.index}" aria-label="Gambar ${i + 1}"></button>`
+      ).join('') : '';
+    }
+
+    function rotateLoginTagline() {
+      const el = document.getElementById('login-tagline');
+      if (!el) return;
+      el.classList.add('is-swapping');
+      setTimeout(() => {
+        LOGIN_BG.tagline = (LOGIN_BG.tagline + 1) % LOGIN_TAGLINES.length;
+        el.textContent = LOGIN_TAGLINES[LOGIN_BG.tagline];
+        el.classList.remove('is-swapping');
+      }, 400);
+    }
+
+    function loginTick() {
+      if (!loginScreenVisible()) return;
+      rotateLoginTagline();
+      const n = LOGIN_BG.ids.length;
+      if (n < 2) return;
+      // lewati gambar yang belum termuat
+      for (let step = 1; step <= n; step++) {
+        const i = (LOGIN_BG.index + step) % n;
+        if (LOGIN_BG.cache.has(LOGIN_BG.ids[i])) { showLoginSlide(i); return; }
+      }
+    }
+
+    function restartLoginTimer() {
+      clearInterval(LOGIN_BG.timer);
+      LOGIN_BG.timer = setInterval(loginTick, 5000);
+    }
+
+    function goToLoginSlide(i) {
+      if (!LOGIN_BG.cache.has(LOGIN_BG.ids[i])) return;
+      showLoginSlide(i);
+      restartLoginTimer();
+    }
+
+    async function setLoginBackgroundIds(ids) {
+      const list = Array.isArray(ids) ? ids.filter(Boolean).slice(0, 6) : [];
+      const gen = ++LOGIN_BG.generation;
+      LOGIN_BG.ids = list;
+      STATE.branding.loginBackgrounds = list;
+      for (const id of [...LOGIN_BG.cache.keys()]) if (!list.includes(id)) LOGIN_BG.cache.delete(id);
+      document.getElementById('login-screen')?.classList.toggle('has-bg', list.length > 0);
+      renderLoginBackgroundAdmin();
+      if (!list.length) {
+        ['a', 'b'].forEach(k => { const el = document.getElementById('login-slide-' + k); if (el) { el.classList.remove('is-active'); el.style.backgroundImage = ''; } });
+        renderLoginDots();
+        return;
+      }
+      if (LOGIN_BG.index >= list.length) LOGIN_BG.index = 0;
+      // Gambar pertama dulu, sisanya menyusul satu per satu.
+      if (await fetchLoginBackground(list[LOGIN_BG.index]) && gen === LOGIN_BG.generation) showLoginSlide(LOGIN_BG.index);
+      for (const id of list) {
+        if (gen !== LOGIN_BG.generation) return;
+        await fetchLoginBackground(id);
+        renderLoginBackgroundAdmin();
+      }
+      renderLoginDots();
+    }
+
+    function toggleLoginPassword() {
+      const input = document.getElementById('login-password');
+      const btn = document.getElementById('btn-login-eye');
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      if (btn) { btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'); btn.title = btn.getAttribute('aria-label'); }
+    }
+
+    function initLoginScreen() {
+      updateLoginGreeting();
+      const pw = document.getElementById('login-password');
+      const caps = document.getElementById('login-capslock');
+      const checkCaps = e => { if (caps && e.getModifierState) caps.classList.toggle('hidden', !e.getModifierState('CapsLock')); };
+      pw?.addEventListener('keydown', checkCaps);
+      pw?.addEventListener('keyup', checkCaps);
+      pw?.addEventListener('blur', () => caps?.classList.add('hidden'));
+      restartLoginTimer();
+    }
+
+    // ----- Pengaturan latar di Master & Pengaturan -----
+    function renderLoginBackgroundAdmin() {
+      const box = document.getElementById('login-bg-admin');
+      if (!box) return;
+      const ids = LOGIN_BG.ids;
+      const full = ids.length >= 6;
+      document.getElementById('btn-upload-latar')?.classList.toggle('opacity-50', full);
+      if (!ids.length) {
+        box.innerHTML = `<div class="col-span-full p-6 rounded-2xl border border-dashed border-theme text-center text-xs text-muted">Belum ada gambar. Halaman login memakai gradasi warna tema.</div>`;
+        return;
+      }
+      box.innerHTML = ids.map((id, i) => {
+        const url = LOGIN_BG.cache.get(id);
+        return `
+          <div class="rounded-2xl border border-theme overflow-hidden bg-surface-2">
+            <div class="relative aspect-video bg-surface-2 bg-cover bg-center" style="${url ? `background-image:url('${url}')` : ''}">
+              ${url ? '' : '<div class="absolute inset-0 flex items-center justify-center text-[10px] text-muted">Memuat…</div>'}
+              <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-slate-950/70 text-white text-[10px] font-bold">${i + 1}</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 p-1.5">
+              <div class="flex gap-1">
+                <button type="button" onclick="moveLoginBackground('${id}', -1)" ${i === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-theme text-[10px] font-bold disabled:opacity-30" aria-label="Geser ke kiri">←</button>
+                <button type="button" onclick="moveLoginBackground('${id}', 1)" ${i === ids.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-theme text-[10px] font-bold disabled:opacity-30" aria-label="Geser ke kanan">→</button>
+              </div>
+              <button type="button" onclick="deleteLoginBackground('${id}')" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-500/10 text-[10px] font-bold">Hapus</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    /** Perkecil gambar di browser: sisi terpanjang maks 1920 px, JPEG; kualitas diturunkan bila masih besar. */
+    function compressLoginImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('File tidak dapat dibaca.'));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('File bukan gambar yang valid.'));
+          img.onload = () => {
+            const scale = Math.min(1, 1920 / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            let q = 0.82, url = canvas.toDataURL('image/jpeg', q);
+            while (url.length > 1.9e6 && q > 0.45) { q -= 0.1; url = canvas.toDataURL('image/jpeg', q); }
+            // Gambar yang sudah kecil tidak perlu dikompres ulang (hasilnya bisa lebih besar dan lebih buram).
+            const asli = String(ev.target.result || '');
+            if (scale === 1 && /^data:image\/(jpeg|png|webp);base64,/.test(asli) && asli.length < url.length) url = asli;
+            resolve(url);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleLoginBackgroundUpload(input) {
+      const files = [...(input.files || [])];
+      input.value = '';
+      if (!files.length) return;
+      const ruang = 6 - LOGIN_BG.ids.length;
+      if (ruang <= 0) { showToast('Maksimal 6 gambar latar. Hapus salah satu terlebih dahulu.', 'error'); return; }
+      if (files.length > ruang) showToast(`Hanya ${ruang} gambar pertama yang diunggah (maksimal 6).`, 'info');
+      let ids = LOGIN_BG.ids;
+      for (const file of files.slice(0, ruang)) {
+        showToast(`Mengunggah ${file.name}...`, 'info');
+        let dataUrl;
+        try { dataUrl = await compressLoginImage(file); } catch (e) { showToast(e.message, 'error'); continue; }
+        const res = await callServer('addLoginBackgroundServer', dataUrl);
+        if (!res.success) continue;
+        LOGIN_BG.cache.set(res.id, dataUrl);
+        ids = res.loginBackgrounds;
+      }
+      await setLoginBackgroundIds(ids);
+      showToast('Latar halaman login diperbarui.', 'success');
+    }
+
+    async function deleteLoginBackground(id) {
+      const res = await callServer('deleteLoginBackgroundServer', id);
+      if (!res.success) return;
+      await setLoginBackgroundIds(res.loginBackgrounds);
+      showToast('Gambar latar dihapus.', 'info');
+    }
+
+    async function moveLoginBackground(id, dir) {
+      const res = await callServer('moveLoginBackgroundServer', id, String(dir));
+      if (!res.success) return;
+      await setLoginBackgroundIds(res.loginBackgrounds);
+    }
+
     async function completeLoginWithUser(uname, pass) {
       const btn = document.getElementById('btn-login-submit');
       setBtnBusy(btn, true, '<span>Memverifikasi...</span>');
@@ -1687,11 +2137,15 @@
       STATE.sessionToken = res.token;
       STATE.currentUser = res.user;
       Object.assign(STATE, res.data);
+      setLoginBackgroundIds(STATE.branding.loginBackgrounds);
       STATE.currentRoute = 'dashboard';
       document.getElementById('login-password').value = '';
       applyBrandingUI();
       enterAppShell();
       showToast(`Selamat datang, ${res.user.nama}!`, 'success');
+      // Server menandai login yang masih memakai sandi bawaan versi lama.
+      STATE.usingDefaultPassword = res.sandiBawaan === true;
+      if (STATE.usingDefaultPassword) setTimeout(openAccountModal, 600);
     }
 
     function logoutApp() {
@@ -1703,10 +2157,13 @@
       STATE.currentUser = null;
       STATE.sessionToken = '';
       document.querySelectorAll('[id^="modal-"]').forEach(m => m.classList.add('hidden'));
+      const sandiSementara = document.getElementById('reset-sandi-nilai');
+      if (sandiSementara) sandiSementara.textContent = '';
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       const pw = document.getElementById('login-password');
-      if (pw) pw.value = '';
+      if (pw) { pw.value = ''; pw.type = 'password'; }
+      updateLoginGreeting();
     }
 
     function enterAppShell() {
@@ -2584,6 +3041,7 @@
             <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
               ${!isSuperAdmin(p) ? `<button onclick="openKenaikanJenjangModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-primary-soft text-primary-theme text-[10px] font-bold">Naik Jenjang</button>` : ''}
               <button onclick="togglePegawaiAktif('${p.id}')" class="px-2 py-1 rounded-lg border border-theme text-[10px] font-semibold">${p.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
+              ${isSuperAdmin() && p.id !== STATE.currentUser.id ? `<button onclick="openResetPasswordModal('${p.id}')" class="px-2 py-1 rounded-lg border border-amber-500/40 text-amber-700 text-[10px] font-semibold hover:bg-amber-500/10" title="Buat sandi sementara baru untuk ${escapeAttr(p.nama)}">Reset Sandi</button>` : ''}
             </td>
           </tr>
         `;
@@ -2651,6 +3109,59 @@
       closeModal('modal-add-pegawai');
       renderMasterView();
       showToast(`Pegawai ${newPeg.nama} berhasil ditambahkan!`, 'success');
+    }
+
+    function escapeAttr(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    let resetPasswordTargetId = '';
+    function openResetPasswordModal(pegId) {
+      const p = STATE.pegawai.find(x => x.id === pegId);
+      if (!p || !isSuperAdmin()) return;
+      resetPasswordTargetId = p.id;
+      document.getElementById('reset-sandi-nama').textContent = p.nama;
+      document.getElementById('reset-sandi-username').textContent = p.username;
+      document.getElementById('reset-sandi-nilai').textContent = '';
+      document.getElementById('reset-sandi-konfirmasi').classList.remove('hidden');
+      document.getElementById('reset-sandi-hasil').classList.add('hidden');
+      openModal('modal-reset-sandi');
+    }
+
+    function closeResetPasswordModal() {
+      // Sandi sementara dibuang dari halaman begitu jendela ditutup.
+      document.getElementById('reset-sandi-nilai').textContent = '';
+      resetPasswordTargetId = '';
+      closeModal('modal-reset-sandi');
+    }
+
+    async function submitResetPassword() {
+      if (!resetPasswordTargetId) return;
+      const btn = document.getElementById('btn-reset-sandi');
+      setBtnBusy(btn, true, 'Memproses...');
+      const res = await callServer('resetPasswordPegawaiServer', resetPasswordTargetId);
+      setBtnBusy(btn, false);
+      if (!res.success) return;
+      document.getElementById('reset-sandi-hasil-nama').textContent = `${res.nama} (${res.username})`;
+      document.getElementById('reset-sandi-nilai').textContent = res.sandiSementara;
+      document.getElementById('reset-sandi-konfirmasi').classList.add('hidden');
+      document.getElementById('reset-sandi-hasil').classList.remove('hidden');
+    }
+
+    async function copyResetPassword() {
+      const text = document.getElementById('reset-sandi-nilai').textContent;
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast('Sandi sementara disalin.', 'success');
     }
 
     async function togglePegawaiAktif(pegId) {
@@ -3267,6 +3778,9 @@
     // Ekspos handler UI yang dipakai langsung oleh atribut onclick.
     Object.assign(window, {
       setTheme, togglePrivacyMode, toggleSidebar, logoutApp,
+      openAccountModal, toggleAccountPasswordVisibility, submitChangePassword,
+      openResetPasswordModal, closeResetPasswordModal, submitResetPassword, copyResetPassword,
+      toggleLoginPassword, goToLoginSlide, handleLoginBackgroundUpload, deleteLoginBackground, moveLoginBackground,
       changeGlobalPeriod, navigateTo, openPaymentModal, renderPaymentMonthCheckboxes,
       recalcPaymentTotal, submitPegawaiPayment, processApproval, viewDocModal,
       openEReceiptModal, toggleManualIncomePegawaiFields, recalcManualIncomeNominal,
@@ -3287,11 +3801,13 @@
       setTheme(savedTheme);
       applyBrandingUI();
       initPWA();
+      initLoginScreen();
 
       const res = await callServer('getPublicConfig');
       if (res && res.success && res.branding) {
         Object.assign(STATE.branding, res.branding);
         applyBrandingUI();
+        setLoginBackgroundIds(res.branding.loginBackgrounds);
       }
     }
 
