@@ -134,3 +134,7 @@ Gambar latar dapat dilihat siapa saja yang membuka halaman login, jadi jangan me
 - Sebelum deployment publik, isi rekening kas yang benar lewat **Master & Pengaturan**.
 - Perubahan database berikutnya dibuat sebagai migration baru; jangan mengedit migration yang sudah dipakai.
 - Deployment berjalan otomatis setiap ada push ke `main`.
+
+## Tema tampilan
+
+Ada empat tema: **Default** (hijau toska), **Gelap**, **ICS** (bilah atas putih bergaris emas dan sidebar biru tua) dan **Pink**. Setiap pengguna memilih temanya sendiri di **Akun Saya** (tombol kunci di bilah atas, atau **Akun & Tema** di sidebar). Halaman login juga punya titik tema kecil di bawah form. Pilihan disimpan di browser (`localStorage`, kunci `kaskantor_theme`). Tema musiman lama (Ramadan, Lebaran, Natal, Hari Uang) sudah dihapus: pengguna yang dulu memakai Hari Uang otomatis pindah ke ICS, yang lain ke Default.

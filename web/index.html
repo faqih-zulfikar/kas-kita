@@ -66,69 +66,44 @@
       --banner-text: #FFFFFF;
     }
 
-    html[data-theme="ramadan"] {
-      --bg-app: #F6FBF9;
+    /* Tema ICS: bilah atas putih bergaris emas, sidebar biru tua melayang */
+    html[data-theme="ics"] {
+      --bg-app: #F2F5F9;
       --bg-surface: #FFFFFF;
-      --bg-surface-2: #ECFDF5;
-      --text-main: #064E3B;
-      --text-muted: #047857;
-      --border-color: #A7F3D0;
-      --primary: #059669;
-      --primary-hover: #047857;
-      --primary-soft: #D1FAE5;
-      --primary-text: #065F46;
-      --accent: #D97706;
-      --banner-bg: linear-gradient(135deg, #064E3B 0%, #059669 65%, #D97706 100%);
+      --bg-surface-2: #EDF1F6;
+      --text-main: #15233B;
+      --text-muted: #47566E;
+      --border-color: #E3E8F0;
+      --primary: #1D4F91;
+      --primary-hover: #173A73;
+      --primary-soft: #E7EEF8;
+      --primary-text: #1D4F91;
+      --accent: #F2B705;
+      --banner-bg: linear-gradient(120deg, #122D63 0%, #1A3D7D 55%, #16366F 100%);
       --banner-text: #FFFFFF;
     }
-
-    html[data-theme="lebaran"] {
-      --bg-app: #F7FDF9;
-      --bg-surface: #FFFFFF;
-      --bg-surface-2: #FEF9C3;
-      --text-main: #14532D;
-      --text-muted: #166534;
-      --border-color: #BBF7D0;
-      --primary: #15803D;
-      --primary-hover: #166534;
-      --primary-soft: #DCFCE7;
-      --primary-text: #15803D;
-      --accent: #EAB308;
-      --banner-bg: linear-gradient(135deg, #14532D 0%, #16A34A 60%, #CA8A04 100%);
-      --banner-text: #FFFFFF;
+    html[data-theme="ics"] header.sticky { background: #FFFFFF; border-bottom: 2px solid #F2B705; }
+    html[data-theme="ics"] #page-title { color: #102C5C; }
+    html[data-theme="ics"] #desktop-sidebar {
+      --text-main: #FFFFFF;
+      --text-muted: #9FB8DC;
+      --border-color: rgba(255, 255, 255, 0.16);
+      --bg-app: rgba(255, 255, 255, 0.06);
+      --bg-surface: rgba(255, 255, 255, 0.1);
+      --bg-surface-2: rgba(255, 255, 255, 0.12);
+      --primary-soft: rgba(255, 255, 255, 0.16);
+      --primary-text: #FFFFFF;
+      background: linear-gradient(180deg, #1D4A8C 0%, #173D78 55%, #11305F 100%);
+      border: 0;
+      border-radius: 16px;
+      margin: 10px 0 10px 10px;
+      top: 10px;
+      height: calc(100vh - 20px);
+      box-shadow: 0 6px 24px rgba(16, 44, 92, 0.18);
     }
-
-    html[data-theme="natal"] {
-      --bg-app: #FEF6F6;
-      --bg-surface: #FFFFFF;
-      --bg-surface-2: #FEE2E2;
-      --text-main: #450A0A;
-      --text-muted: #991B1B;
-      --border-color: #FECACA;
-      --primary: #B91C1C;
-      --primary-hover: #991B1B;
-      --primary-soft: #FEE2E2;
-      --primary-text: #B91C1C;
-      --accent: #15803D;
-      --banner-bg: linear-gradient(135deg, #991B1B 0%, #DC2626 60%, #15803D 100%);
-      --banner-text: #FFFFFF;
-    }
-
-    html[data-theme="hariuang"] {
-      --bg-app: #F4F7FB;
-      --bg-surface: #FFFFFF;
-      --bg-surface-2: #EFF6FF;
-      --text-main: #0F294A;
-      --text-muted: #475569;
-      --border-color: #DBEAFE;
-      --primary: #005FAC;
-      --primary-hover: #004785;
-      --primary-soft: #DBEAFE;
-      --primary-text: #005FAC;
-      --accent: #D97706;
-      --banner-bg: linear-gradient(135deg, #003B73 0%, #005FAC 65%, #D97706 100%);
-      --banner-text: #FFFFFF;
-    }
+    html[data-theme="ics"] #desktop-sidebar .brand-subtitle-text { color: #F2B705; }
+    html[data-theme="ics"] #sidebar-nav .bg-primary-soft { box-shadow: inset 0 0 0 1px rgba(242, 183, 5, 0.6); }
+    html[data-theme="ics"] #desktop-sidebar .text-rose-600 { color: #FDA4AF; }
 
     * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
     body { background-color: var(--bg-app); color: var(--text-main); transition: background-color 0.25s ease, color 0.25s ease; }
@@ -160,6 +135,13 @@
       transform: scale(1.15);
       box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--primary);
     }
+
+    /* Pemilih tema di menu Akun Saya */
+    .theme-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .theme-pick button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 9px; border: 1px solid var(--border-color); font-size: 11px; font-weight: 600; color: var(--text-muted); transition: background 0.15s ease; }
+    .theme-pick button:hover { background: var(--bg-surface-2); }
+    .theme-pick button.active-swatch { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); color: var(--text-main); }
+    .theme-pick i { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.12); }
 
     /* Input & Select Dark/Light Adaptive */
     input, select, textarea { background-color: var(--bg-surface); color: var(--text-main); border-color: var(--border-color); }
@@ -310,13 +292,10 @@
             <div class="pt-3 border-t border-theme flex items-center justify-between gap-3 text-[11px] text-muted">
               <span>🔒 Lupa sandi? Hubungi admin.</span>
               <div class="flex items-center gap-1.5" title="Ganti tema warna">
-            <button type="button" onclick="setTheme('biru')" data-theme-btn="biru" title="Tema Biru" aria-label="Tema Biru" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#00717D]"></button>
-            <button type="button" onclick="setTheme('hitam')" data-theme-btn="hitam" title="Tema Hitam" aria-label="Tema Hitam" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#0F172A]"></button>
-            <button type="button" onclick="setTheme('pink')" data-theme-btn="pink" title="Tema Pink" aria-label="Tema Pink" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#DB2777]"></button>
-            <button type="button" onclick="setTheme('ramadan')" data-theme-btn="ramadan" title="Tema Ramadan" aria-label="Tema Ramadan" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#059669]"></button>
-            <button type="button" onclick="setTheme('lebaran')" data-theme-btn="lebaran" title="Tema Lebaran" aria-label="Tema Lebaran" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#16A34A]"></button>
-            <button type="button" onclick="setTheme('natal')" data-theme-btn="natal" title="Tema Natal" aria-label="Tema Natal" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#B91C1C]"></button>
-            <button type="button" onclick="setTheme('hariuang')" data-theme-btn="hariuang" title="Tema Hari Uang" aria-label="Tema Hari Uang" class="theme-dot w-3.5 h-3.5 rounded-full bg-[#005FAC]"></button>
+            <button type="button" onclick="setTheme('biru')" data-theme-btn="biru" title="Tema Default" aria-label="Tema Default" class="theme-dot w-4 h-4 rounded-full border border-black/10" style="background:linear-gradient(135deg,#00717D 50%,#58cbbf 50%)"></button>
+            <button type="button" onclick="setTheme('hitam')" data-theme-btn="hitam" title="Tema Gelap" aria-label="Tema Gelap" class="theme-dot w-4 h-4 rounded-full border border-black/10" style="background:linear-gradient(135deg,#4b5563 50%,#0b0f15 50%)"></button>
+            <button type="button" onclick="setTheme('ics')" data-theme-btn="ics" title="Tema ICS" aria-label="Tema ICS" class="theme-dot w-4 h-4 rounded-full border border-black/10" style="background:linear-gradient(135deg,#ffffff 50%,#173d78 50%)"></button>
+            <button type="button" onclick="setTheme('pink')" data-theme-btn="pink" title="Tema Pink" aria-label="Tema Pink" class="theme-dot w-4 h-4 rounded-full border border-black/10" style="background:linear-gradient(135deg,#ffd6ea 50%,#DB2777 50%)"></button>
               </div>
             </div>
           </form>
@@ -378,24 +357,11 @@
       <!-- Navigation Links -->
       <nav id="sidebar-nav" class="flex-1 px-3 space-y-1 overflow-y-auto py-1"></nav>
 
-      <!-- Theme Swatches (Bulatan Warna Minimalis) & Quick Switch Role -->
+      <!-- Akun & Keluar -->
       <div class="p-3.5 border-t border-theme space-y-3 sidebar-hide-on-collapse">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Tema</span>
-          <div class="flex items-center gap-1.5">
-            <button onclick="setTheme('biru')" data-theme-btn="biru" title="Biru Corporate" class="theme-dot w-4 h-4 rounded-full bg-[#00717D]"></button>
-            <button onclick="setTheme('hitam')" data-theme-btn="hitam" title="Hitam (Dark Mode)" class="theme-dot w-4 h-4 rounded-full bg-[#0F172A] border border-slate-500"></button>
-            <button onclick="setTheme('pink')" data-theme-btn="pink" title="Pink Rose" class="theme-dot w-4 h-4 rounded-full bg-[#DB2777]"></button>
-            <button onclick="setTheme('ramadan')" data-theme-btn="ramadan" title="Tematik Ramadan" class="theme-dot w-4 h-4 rounded-full bg-[#059669]"></button>
-            <button onclick="setTheme('lebaran')" data-theme-btn="lebaran" title="Tematik Lebaran" class="theme-dot w-4 h-4 rounded-full bg-[#16A34A]"></button>
-            <button onclick="setTheme('natal')" data-theme-btn="natal" title="Tematik Natal" class="theme-dot w-4 h-4 rounded-full bg-[#B91C1C]"></button>
-            <button onclick="setTheme('hariuang')" data-theme-btn="hariuang" title="Tematik Hari Uang" class="theme-dot w-4 h-4 rounded-full bg-[#005FAC]"></button>
-          </div>
-        </div>
-
         <button onclick="openAccountModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-main hover:bg-surface-2 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
-          <span>Ganti Kata Sandi</span>
+          <span>Akun & Tema</span>
         </button>
 
         <button onclick="logoutApp()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-500/10 transition">
@@ -432,7 +398,7 @@
             </button>
 
             <!-- Akun Saya: ganti sandi & keluar (satu-satunya jalan keluar akun di HP) -->
-            <button onclick="openAccountModal()" class="p-2 rounded-xl border border-theme bg-surface hover:bg-surface-2 text-main transition" title="Akun Saya: ganti kata sandi & keluar" aria-label="Akun Saya">
+            <button onclick="openAccountModal()" class="p-2 rounded-xl border border-theme bg-surface hover:bg-surface-2 text-main transition" title="Akun Saya: tema, ganti kata sandi & keluar" aria-label="Akun Saya">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
             </button>
 
@@ -451,21 +417,6 @@
         </div>
       </header>
 
-      <!-- THEMATIC SEASONAL BANNER (Muncul saat tema tematik dipilih) -->
-      <div id="thematic-banner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 no-print">
-        <div class="themed-banner rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <span id="thematic-emoji" class="text-2xl">🌙</span>
-            <div>
-              <div id="thematic-title" class="text-sm font-extrabold">Marhaban ya Ramadan — Berkah Kebersamaan Tim</div>
-              <div id="thematic-desc" class="text-xs opacity-90">Kelola kas kegiatan sosial, buka puasa bersama, dan santunan dengan transparan.</div>
-            </div>
-          </div>
-          <span class="px-3 py-1 rounded-full bg-white/20 text-[11px] font-semibold backdrop-blur-sm">Edisi Tematik Aktif</span>
-        </div>
-      </div>
-
-      <!-- CONTENT VIEWS CONTAINER -->
       <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-6">
 
         <!-- ==================== VIEW 1: DASHBOARD ==================== -->
@@ -929,22 +880,12 @@
 
         <!-- ==================== VIEW 7: MASTER, REFERENSI & BRANDING ==================== -->
         <section id="view-master" class="hidden space-y-6">
-          <!-- Kustomisasi Branding, Logo & Tema -->
+          <!-- Kustomisasi Branding & Logo -->
           <div class="bg-surface border border-theme rounded-2xl p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <h2 class="font-bold text-base text-main">Identitas, Logo & Tema Aplikasi</h2>
-                <p class="text-xs text-muted">Kustomisasi nama aplikasi, logo halaman login (3:1), ikon menu (1:1), dan tema warna</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] font-bold text-muted">Tema:</span>
-                <button onclick="setTheme('biru')" data-theme-btn="biru" title="Biru Corporate" class="theme-dot w-5 h-5 rounded-full bg-[#00717D]"></button>
-                <button onclick="setTheme('hitam')" data-theme-btn="hitam" title="Hitam (Dark Mode)" class="theme-dot w-5 h-5 rounded-full bg-[#0F172A] border border-slate-400"></button>
-                <button onclick="setTheme('pink')" data-theme-btn="pink" title="Pink Rose" class="theme-dot w-5 h-5 rounded-full bg-[#DB2777]"></button>
-                <button onclick="setTheme('ramadan')" data-theme-btn="ramadan" title="Tematik Ramadan" class="theme-dot w-5 h-5 rounded-full bg-[#059669]"></button>
-                <button onclick="setTheme('lebaran')" data-theme-btn="lebaran" title="Tematik Lebaran" class="theme-dot w-5 h-5 rounded-full bg-[#16A34A]"></button>
-                <button onclick="setTheme('natal')" data-theme-btn="natal" title="Tematik Natal" class="theme-dot w-5 h-5 rounded-full bg-[#B91C1C]"></button>
-                <button onclick="setTheme('hariuang')" data-theme-btn="hariuang" title="Tematik Hari Uang" class="theme-dot w-5 h-5 rounded-full bg-[#005FAC]"></button>
+                <h2 class="font-bold text-base text-main">Identitas & Logo Aplikasi</h2>
+                <p class="text-xs text-muted">Kustomisasi nama aplikasi, logo halaman login (3:1), dan ikon menu (1:1). Tema tampilan dipilih tiap pengguna di menu Akun Saya.</p>
               </div>
             </div>
 
@@ -1393,6 +1334,11 @@
         </div>
         <button onclick="closeModal('modal-akun')" class="p-2 rounded-xl hover:bg-surface-2 text-muted" aria-label="Tutup">✕</button>
       </div>
+      <div class="mt-4">
+        <div class="text-xs font-bold text-muted mb-2">Tema tampilan</div>
+        <div id="akun-tema" class="theme-pick" role="radiogroup" aria-label="Tema tampilan"></div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-theme text-xs font-bold text-muted">Ganti kata sandi</div>
       <div id="akun-peringatan-bawaan" class="hidden mt-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-main">
         <strong>Anda masih memakai kata sandi bawaan atau sementara.</strong> Ganti sekarang dengan sandi yang hanya Anda ketahui.
       </div>
@@ -1511,15 +1457,15 @@
   <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
   <script>
 
+    // Tema disederhanakan mengikuti aplikasi menu: Default, Gelap, ICS, Pink.
     const THEMES = {
-      biru:     { color: '#00717D', banner: null },
-      hitam:    { color: '#0F172A', banner: null },
-      pink:     { color: '#DB2777', banner: null },
-      ramadan:  { color: '#059669', banner: { emoji: '🌙', title: 'Marhaban ya Ramadan — Berkah Kebersamaan Tim', desc: 'Kelola kas kegiatan sosial, buka puasa bersama, dan santunan dengan transparan.' } },
-      lebaran:  { color: '#16A34A', banner: { emoji: '🕌', title: 'Selamat Hari Raya Idulfitri — Mohon Maaf Lahir & Batin', desc: 'Kebersamaan & silaturahmi terjaga dengan pengelolaan kas tim yang akuntabel.' } },
-      natal:    { color: '#B91C1C', banner: { emoji: '🎄', title: 'Selamat Hari Natal & Tahun Baru', desc: 'Berbagi sukacita dan kehangatan akhir tahun bersama seluruh keluarga besar tim.' } },
-      hariuang: { color: '#005FAC', banner: { emoji: '🏛️', title: 'Selamat Hari Oeang Republik Indonesia (HORI)', desc: 'Menjaga integritas, profesionalisme, dan tata kelola keuangan yang sehat.' } }
+      biru:  { label: 'Default', color: '#00717D', swatch: 'linear-gradient(135deg,#00717D 50%,#58cbbf 50%)' },
+      hitam: { label: 'Gelap',   color: '#0F172A', swatch: 'linear-gradient(135deg,#4b5563 50%,#0b0f15 50%)' },
+      ics:   { label: 'ICS',     color: '#173D78', swatch: 'linear-gradient(135deg,#ffffff 50%,#173d78 50%)' },
+      pink:  { label: 'Pink',    color: '#DB2777', swatch: 'linear-gradient(135deg,#ffd6ea 50%,#DB2777 50%)' }
     };
+    // Tema lama yang sudah dihapus dialihkan ke tema terdekat.
+    const THEME_LAMA = { hariuang: 'ics' };
 
     const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const MONTH_FULL  = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -1735,28 +1681,27 @@
     // =========================================================================
     // THEME, BRANDING & UI CONTROLS
     // =========================================================================
+    function renderThemePicker() {
+      const box = document.getElementById('akun-tema');
+      if (!box) return;
+      const now = document.documentElement.getAttribute('data-theme');
+      box.innerHTML = Object.entries(THEMES).map(([k, t]) =>
+        `<button type="button" role="radio" aria-checked="${k === now}" data-theme-btn="${k}" onclick="setTheme('${k}')" class="${k === now ? 'active-swatch' : ''}"><i style="background:${t.swatch}"></i>${t.label}</button>`
+      ).join('');
+    }
+
     function setTheme(themeKey) {
-      const validKey = THEMES[themeKey] ? themeKey : 'biru';
+      const key = THEME_LAMA[themeKey] || themeKey;
+      const validKey = THEMES[key] ? key : 'biru';
       document.documentElement.setAttribute('data-theme', validKey);
       const metaTheme = document.getElementById('meta-theme-color');
       if (metaTheme) metaTheme.setAttribute('content', THEMES[validKey].color);
 
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-        btn.classList.toggle('active-swatch', btn.getAttribute('data-theme-btn') === validKey);
+        const on = btn.getAttribute('data-theme-btn') === validKey;
+        btn.classList.toggle('active-swatch', on);
+        if (btn.getAttribute('role') === 'radio') btn.setAttribute('aria-checked', String(on));
       });
-
-      const bannerEl = document.getElementById('thematic-banner');
-      const bInfo = THEMES[validKey].banner;
-      if (bannerEl) {
-        if (bInfo) {
-          bannerEl.classList.remove('hidden');
-          document.getElementById('thematic-emoji').textContent = bInfo.emoji;
-          document.getElementById('thematic-title').textContent = bInfo.title;
-          document.getElementById('thematic-desc').textContent = bInfo.desc;
-        } else {
-          bannerEl.classList.add('hidden');
-        }
-      }
       try { localStorage.setItem('kaskantor_theme', validKey); } catch (e) {}
     }
 
@@ -1864,6 +1809,7 @@
       toggleAccountPasswordVisibility(false);
       document.getElementById('akun-identitas').textContent = u ? `${u.nama} · ${u.username || ''}` : '';
       document.getElementById('akun-peringatan-bawaan').classList.toggle('hidden', !STATE.usingDefaultPassword);
+      renderThemePicker();
       openModal('modal-akun');
       setTimeout(() => document.getElementById('akun-sandi-lama')?.focus(), 50);
     }
