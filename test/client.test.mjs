@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const clientSource = await readFile(new URL('../web/client.js', import.meta.url), 'utf8');
 const htmlSource = await readFile(new URL('../web/index.html', import.meta.url), 'utf8');
 const migrationSource = await readFile(new URL('../supabase/migrations/20261220000000_kaskita.sql', import.meta.url), 'utf8');
+const migrationsDir = new URL('../supabase/migrations/', import.meta.url);
+const allMigrations = (await Promise.all((await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort()
+  .map((f) => readFile(new URL(f, migrationsDir), 'utf8')))).join('\n');
 const pagesWorkflow = await readFile(new URL('../.github/workflows/deploy-pages.yml', import.meta.url), 'utf8');
 
 test('login sends only credentials and never a session token', async () => {
@@ -82,7 +85,7 @@ test('every frontend server action has a matching Supabase RPC handler', () => {
   const actions = [...htmlSource.matchAll(/callServer\(['"]([^'"]+)['"]/g)]
     .map((match) => match[1]);
   for (const action of actions) {
-    assert.match(migrationSource, new RegExp(`p_action = '${action}'`), `${action} has no SQL handler`);
+    assert.match(allMigrations, new RegExp(`p_action = '${action}'`), `${action} has no SQL handler`);
   }
 });
 

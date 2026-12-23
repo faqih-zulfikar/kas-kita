@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:js='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' expr:dir='data:blog.languageDirection' lang='id' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+<meta charset='UTF-8'/>
+<meta content='width=device-width, initial-scale=1' name='viewport'/>
+<meta content='noindex, nofollow' name='robots'/>
+<title>KasKita — Uang Kas Kantor &amp; Jenjang</title>
+<b:skin><![CDATA[
+body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #F8FAFC; color: #0F172A; }
+#muat { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+#blogger { display: none; }
+]]></b:skin>
+</head>
+<body>
+<div id='muat'>Memuat KasKita…</div>
+<div id='blogger'><b:section id='utama' showaddelement='no'/></div>
+<script>
+//<![CDATA[
+(function () {
+  // Tema ini hanya pemuat. Halaman aplikasi diambil dari Supabase Storage,
+  // jadi pembaruan aplikasi cukup lewat "npm run siapkan" tanpa mengganti tema.
+  var page = '__PAGE__';
+  function ready() {
+    return new Promise(function (ok) {
+      if (document.readyState !== 'loading') ok(); else document.addEventListener('DOMContentLoaded', function () { ok(); });
+    });
+  }
+  var html = fetch(page, { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  });
+  Promise.all([html, ready()]).then(function (v) {
+    document.open();
+    document.write(v[0]);
+    document.close();
+  }).catch(function (err) {
+    console.error(err);
+    document.getElementById('muat').textContent = 'KasKita tidak dapat dimuat. Periksa koneksi internet, lalu muat ulang halaman ini.';
+  });
+})();
+//]]>
+</script>
+</body>
+</html>
