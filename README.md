@@ -144,3 +144,12 @@ Ada empat tema: **Default** (hijau toska), **Gelap**, **ICS** (bilah atas putih 
 Bilah atas punya dua pilihan: bulan dan tahun. Daftar tahun dimulai dari data tertua (bulan mulai aktif pegawai, riwayat jenjang, periode atau tanggal transaksi) sampai tahun depan. Tunggakan tahun lalu tetap bisa dibayar, dan iuran tahun depan bisa dibayar di muka. Semua tampilan (dasbor, matriks, laporan BKU, bintang) mengikuti tahun yang dipilih. Ganti tahun tetap mempertahankan bulan yang sedang dipilih.
 
 Form **Konfirmasi Pembayaran Iuran Kas** dan form **Kas Masuk** (kategori Iuran Kas Bulanan) punya pilihan tahun sendiri di samping judul pilihan bulan. Bulan yang dicentang tetap tersimpan saat tahun diganti, jadi Des 2026 dan Jan 2027 bisa dibayar dalam satu transfer; daftar bulan terpilih tampil di bawah kotak bulan. Bila semua bulan di tahun bilah atas sudah lunas, form bayar langsung membuka tahun berikutnya.
+
+## Infografis
+
+Menu **Infografis** tersedia untuk semua pengguna dan mengikuti tahun di bilah atas. Tombol **Cetak / PDF** mencetak halaman tanpa menu.
+
+- **Iuran Saya** (pegawai, juga tab kedua untuk Bendahara): total kontribusi setahun dan porsinya dari seluruh iuran tim, jumlah bulan tepat waktu, lebih awal, terlambat, dan belum dibayar, bintang, status 12 bulan, serta ke mana uang kas dipakai. Porsi pegawai di tiap kategori pengeluaran dihitung sebanding dengan bagian iurannya, jadi angkanya perkiraan.
+- **Kas Tim** (Bendahara dan Super Admin): saldo, uang masuk dan keluar, tingkat kepatuhan dan ketepatan waktu, arus kas bulanan, saldo akhir bulan, komposisi status pembayaran per bulan, kepatuhan per jenjang, penggunaan kas per kategori, sumber uang masuk, tunggakan terbesar, dan pegawai paling disiplin.
+
+Tepat waktu berarti transfer paling lambat tanggal jatuh tempo bulan itu; transfer sebelum bulannya mulai dihitung lebih awal. Semua angka berasal dari transaksi yang sudah diverifikasi. Setiap grafik punya tooltip dan tombol **Lihat tabel**.

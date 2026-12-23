@@ -196,7 +196,37 @@
       .login-slide, .login-slide.is-active, .login-blob, .login-card, .login-wave { animation: none !important; transition: opacity .2s linear; }
     }
 
+    /* Infografis: warna grafik (palet tervalidasi) dan warna status, terpisah dari warna tema */
+    .ig-root {
+      --ig-surface: var(--bg-surface);
+      --ig-s1: #257DE0; --ig-s2: #F47230;
+      --ig-good: #0AAC23; --ig-warning: #FBB315; --ig-serious: #F18A59; --ig-critical: #DC3C3D; --ig-muted: #C2C2C2;
+      --ig-on-fill: #FFFFFF; --ig-on-warning: #0B0B0B; --ig-on-muted: #0B0B0B;
+      --ig-grid: #E7E7E7; --ig-axis: #C2C2C2; --ig-ink2: #666666; --ig-ink: #191919;
+    }
+    html[data-theme="hitam"] .ig-root {
+      --ig-s1: #338CED; --ig-s2: #E76624; --ig-muted: #474747; --ig-on-muted: #FFFFFF;
+      --ig-grid: #303030; --ig-axis: #474747; --ig-ink2: #9C9C9C; --ig-ink: #EFEFEF;
+    }
+    .ig-grid { stroke: var(--ig-grid); stroke-width: 1; }
+    .ig-axis { stroke: var(--ig-axis); stroke-width: 1; }
+    .ig-tick { fill: var(--ig-ink2); font-size: 10px; font-variant-numeric: tabular-nums; }
+    .ig-endlabel { fill: var(--ig-ink); font-size: 11px; font-weight: 700; }
+    .ig-num { font-variant-numeric: tabular-nums; }
+    .ig-track { background: var(--bg-surface-2); }
+    .ig-hit { outline: none; cursor: default; }
+    .ig-hit:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+    .ig-pt .ig-dot { opacity: 0; transition: opacity .12s; }
+    .ig-pt:hover .ig-dot, .ig-pt:focus .ig-dot { opacity: 1; }
+    .ig-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1; }
+    .ig-month { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; background: var(--bg-surface-2); text-align: center; }
+    .ig-hero { background: var(--banner-bg); color: var(--banner-text); }
+    .ig-hero-num { font-size: clamp(40px, 7vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+    #ig-tip { position: fixed; z-index: 90; max-width: 280px; padding: 6px 10px; border-radius: 8px; background: #191919; color: #EFEFEF; font-size: 11px; font-weight: 600; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+    html[data-theme="hitam"] #ig-tip { background: #EFEFEF; color: #191919; }
+
     @media print {
+      .ig-table { display: none; }
       .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
       .bg-surface { box-shadow: none !important; border: 1px solid #ddd !important; }
@@ -206,6 +236,7 @@
 <body class="min-h-screen antialiased selection:bg-teal-600 selection:text-white">
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="ig-tip" class="hidden" role="tooltip"></div>
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- ==================== PWA INSTALL BANNER ==================== -->
@@ -881,6 +912,24 @@
               </table>
             </div>
           </div>
+        </section>
+
+        <!-- ==================== VIEW 8: INFOGRAFIS ==================== -->
+        <section id="view-infografis" class="hidden space-y-5 ig-root">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="infografis-judul" class="font-extrabold text-lg text-main">Infografis</h2>
+              <p class="text-xs text-muted">Mengikuti tahun yang dipilih di bilah atas.</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <div id="infografis-tabs" class="hidden p-1 rounded-xl bg-surface-2 border border-theme flex gap-1" role="group" aria-label="Jenis infografis">
+                <button type="button" data-ig-mode="tim" onclick="setInfografisMode('tim')" class="px-3 py-1.5 rounded-lg text-xs font-bold">Kas Tim</button>
+                <button type="button" data-ig-mode="saya" onclick="setInfografisMode('saya')" class="px-3 py-1.5 rounded-lg text-xs font-bold">Iuran Saya</button>
+              </div>
+              <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl border border-theme bg-surface hover:bg-surface-2 text-xs font-bold text-main">🖨️ Cetak / PDF</button>
+            </div>
+          </div>
+          <div id="infografis-content" class="space-y-5"></div>
         </section>
 
         <!-- ==================== VIEW 7: MASTER, REFERENSI & BRANDING ==================== -->
@@ -2195,6 +2244,7 @@
         { id: 'approval', label: 'Approval Transfer', icon: '✅', badge: pendingCount > 0 ? pendingCount : null, show: adminOrBendahara },
         { id: 'manual-kas', label: 'Kas Masuk / Keluar', icon: '📝', show: adminOrBendahara },
         { id: 'monitoring', label: 'Monitoring & Reminder', icon: '📋', show: adminOrBendahara },
+        { id: 'infografis', label: 'Infografis', icon: '📈', show: true },
         { id: 'laporan', label: 'Laporan Kas (BKU)', icon: '📑', show: true },
         { id: 'master', label: 'Master & Pengaturan', icon: '⚙️', show: adminOrBendahara }
       ].filter(i => i.show);
@@ -2247,6 +2297,7 @@
         approval: ['Verifikasi & Approval Transfer', 'Validasi bukti transfer masuk dari pegawai sebelum masuk buku kas'],
         'manual-kas': ['Pencatatan Kas Masuk & Keluar', 'Input setoran tunai manual maupun pengeluaran operasional kas'],
         monitoring: ['Monitoring Kepatuhan & Reminder', 'Matriks status pembayaran 12 bulan & generator pesan pengingat'],
+        infografis: ['Infografis Uang Kas', 'Kontribusi, ketepatan waktu, dan penggunaan uang kas dalam satu tampilan'],
         laporan: ['Laporan Buku Kas Umum (BKU)', 'Catatan kronologis seluruh arus kas masuk dan keluar kantor'],
         master: ['Master Pegawai, Referensi & Pengaturan', 'Kelola pegawai, kenaikan jenjang, tarif kas, rekening, dan logo']
       };
@@ -2277,6 +2328,7 @@
       else if (STATE.currentRoute === 'manual-kas') renderManualKasView();
       else if (STATE.currentRoute === 'monitoring') renderMonitoringView();
       else if (STATE.currentRoute === 'laporan') renderLaporanView();
+      else if (STATE.currentRoute === 'infografis') renderInfografisView();
       else if (STATE.currentRoute === 'master') renderMasterView();
     }
 
@@ -3644,6 +3696,7 @@
       const menus = [
         { label: 'Dashboard Ringkasan', route: 'dashboard', sub: 'Navigasi Utama' },
         { label: 'Laporan Buku Kas Umum (BKU)', route: 'laporan', sub: 'Transparansi Kas' },
+        { label: 'Infografis Uang Kas', route: 'infografis', sub: 'Kontribusi & Penggunaan Kas' },
         ...(isSuperAdmin() ? [] : [{ label: 'Iuran & Pembayaran Saya', route: 'iuran-saya', sub: 'Status & E-Receipt Pribadi' }]),
         ...(isBendahara() ? [
           { label: 'Approval Transfer Masuk', route: 'approval', sub: 'Verifikasi Bendahara' },
@@ -3836,6 +3889,422 @@
       dismissPWABanner();
     }
 
+    // =========================================================================
+    // VIEW 8: INFOGRAFIS (Pegawai: kontribusi pribadi • Bendahara: menyeluruh)
+    // =========================================================================
+    let IG_MODE = '';
+
+    const IG_STATUS = {
+      awal:     { label: 'Lebih awal',        icon: '⚡', tone: 'good' },
+      tepat:    { label: 'Tepat waktu',       icon: '✓', tone: 'good' },
+      telat:    { label: 'Terlambat',         icon: '!', tone: 'serious' },
+      menunggu: { label: 'Menunggu verifikasi', icon: '⏳', tone: 'warning' },
+      belum:    { label: 'Belum bayar',       icon: '✕', tone: 'critical' },
+      nanti:    { label: 'Belum jatuh tempo', icon: '·', tone: 'muted' },
+      nonaktif: { label: 'Belum aktif',       icon: '–', tone: 'muted' }
+    };
+
+    function igDueStr(ym) { return `${ym}-${pad2(STATE.dueDay || 10)}`; }
+
+    // Status satu bulan iuran satu pegawai, dibedakan tepat/terlambat sesuai tanggal transfer.
+    function igMonthState(pegawaiId, ym) {
+      const st = getPegawaiMonthStatus(pegawaiId, ym);
+      if (st.status === 'Exempt') return { key: null, nominal: 0 };
+      if (st.status === 'Inactive') return { key: 'nonaktif', nominal: 0 };
+      if (st.status === 'Approved') {
+        const pts = calculateMonthStars(ym, st.tx && st.tx.tanggal);
+        return { key: pts === 150 ? 'awal' : pts === 100 ? 'tepat' : 'telat', nominal: st.nominal, stars: pts };
+      }
+      if (st.status === 'Pending') return { key: 'menunggu', nominal: st.nominal };
+      return { key: todayStr() > igDueStr(ym) ? 'belum' : 'nanti', nominal: st.nominal };
+    }
+
+    function igShort(num) {
+      const v = Math.abs(Number(num) || 0);
+      const sign = num < 0 ? '-' : '';
+      if (v >= 1e9) return `${sign}${(v / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 })} M`;
+      if (v >= 1e6) return `${sign}${(v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} jt`;
+      if (v >= 1e3) return `${sign}${Math.round(v / 1e3).toLocaleString('id-ID')} rb`;
+      return sign + Math.round(v).toLocaleString('id-ID');
+    }
+
+    function igPct(a, b) { return b > 0 ? Math.round((a / b) * 100) : 0; }
+
+    // Ringkasan arus kas satu tahun dari transaksi yang sudah disetujui.
+    function igYearCash(year) {
+      const approved = STATE.transaksi.filter(t => t.status === 'Approved');
+      const months = MONTH_NAMES.map((m, i) => ({ ym: `${year}-${pad2(i + 1)}`, label: m, masuk: 0, keluar: 0, saldo: 0 }));
+      let saldoAwal = 0;
+      approved.forEach(t => {
+        const sign = t.tipe === 'Pemasukan' ? 1 : -1;
+        if (t.tanggal < `${year}-01-01`) { saldoAwal += sign * t.nominal; return; }
+        if (!t.tanggal.startsWith(String(year))) return;
+        const m = months[parseInt(t.tanggal.slice(5, 7), 10) - 1];
+        if (!m) return;
+        if (sign > 0) m.masuk += t.nominal; else m.keluar += t.nominal;
+      });
+      let run = saldoAwal;
+      months.forEach(m => { run += m.masuk - m.keluar; m.saldo = run; });
+      const inYear = approved.filter(t => t.tanggal.startsWith(String(year)));
+      const masuk = inYear.filter(t => t.tipe === 'Pemasukan');
+      const keluar = inYear.filter(t => t.tipe === 'Pengeluaran');
+      const group = (list) => {
+        const g = {};
+        list.forEach(t => { const k = t.kategori || 'Lain-lain'; g[k] = (g[k] || 0) + t.nominal; });
+        return Object.entries(g).sort((a, b) => b[1] - a[1]);
+      };
+      return {
+        months, saldoAwal, saldoAkhir: run,
+        totalMasuk: masuk.reduce((s, t) => s + t.nominal, 0),
+        totalKeluar: keluar.reduce((s, t) => s + t.nominal, 0),
+        iuranTahun: masuk.filter(t => (t.periode || []).length).reduce((s, t) => s + t.nominal, 0),
+        masukPerKategori: group(masuk),
+        keluarPerKategori: group(keluar),
+        pengeluaran: keluar
+      };
+    }
+
+    // ---------- Komponen grafik (SVG/HTML polos, warna lewat variabel CSS .ig-root) ----------
+    function igTable(head, rows) {
+      return `<details class="ig-table mt-3"><summary class="text-[11px] font-bold text-muted cursor-pointer select-none">Lihat tabel</summary>
+        <div class="overflow-x-auto mt-2"><table class="w-full text-[11px]">
+          <thead><tr>${head.map((h, i) => `<th class="py-1.5 px-2 text-${i ? 'right' : 'left'} font-bold text-muted border-b border-theme">${escapeAttr(h)}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="py-1 px-2 ${i ? 'text-right ig-num' : ''} border-b border-theme text-main">${escapeAttr(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div></details>`;
+    }
+
+    function igLegend(items) {
+      return `<div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">${items.map(([label, color]) =>
+        `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:${color}"></span>${escapeAttr(label)}</span>`
+      ).join('')}</div>`;
+    }
+
+    function igEmpty(text) {
+      return `<div class="py-8 text-center text-xs text-muted bg-surface-2 rounded-2xl">${escapeAttr(text)}</div>`;
+    }
+
+    // Batang horizontal berperingkat, satu warna (satu seri).
+    function igHBars(entries, opts = {}) {
+      if (!entries.length) return igEmpty(opts.empty || 'Belum ada data.');
+      const max = Math.max(...entries.map(e => e[1])) || 1;
+      const fmt = opts.fmt || formatRupiah;
+      return `<div class="space-y-2.5">${entries.map(([label, val, extra]) => `
+        <div class="ig-hit" tabindex="0" data-tip="${escapeAttr(`${label}: ${fmt(val)}${extra ? ' • ' + extra : ''}`)}">
+          <div class="flex items-baseline justify-between gap-3 text-xs">
+            <span class="font-semibold text-main truncate">${escapeAttr(label)}</span>
+            <span class="font-bold text-main ig-num shrink-0">${escapeAttr(fmt(val))}</span>
+          </div>
+          ${extra ? `<div class="text-[10px] text-muted">${escapeAttr(extra)}</div>` : ''}
+          <div class="mt-1 h-2 rounded-full ig-track"><div class="h-2 rounded-full" style="width:${Math.max(2, (val / max) * 100)}%;background:${opts.color || 'var(--ig-s1)'}"></div></div>
+        </div>`).join('')}</div>`;
+    }
+
+    function igScale(max) {
+      if (max <= 0) return { top: 1, ticks: [0] };
+      const raw = max / 4;
+      const p = Math.pow(10, Math.floor(Math.log10(raw)));
+      const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw);
+      const top = step * Math.ceil(max / step);
+      const ticks = [];
+      for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
+      return { top, ticks };
+    }
+
+    // Batang berkelompok per bulan, satu sumbu (Rp).
+    function igGroupedBars(months, series) {
+      const W = 520, H = 230, L = 44, R = 8, T = 10, B = 26;
+      const max = Math.max(0, ...months.flatMap(m => series.map(s => m[s.key])));
+      const { top, ticks } = igScale(max);
+      const pw = W - L - R, ph = H - T - B, slot = pw / months.length;
+      const bw = Math.min(14, (slot - 6) / series.length - 2);
+      const y = v => T + ph - (v / top) * ph;
+      const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="ig-grid"/><text x="${L - 6}" y="${y(v) + 3}" text-anchor="end" class="ig-tick">${igShort(v)}</text>`).join('');
+      const bars = months.map((m, i) => {
+        const cx = L + slot * i + slot / 2;
+        const start = cx - (series.length * (bw + 2) - 2) / 2;
+        const tip = `${formatPeriodLabel(m.ym)} — ${series.map(s => `${s.label}: ${formatRupiah(m[s.key])}`).join(' • ')}`;
+        const rects = series.map((s, j) => {
+          const h = (m[s.key] / top) * ph;
+          if (h <= 0) return '';
+          const x = start + j * (bw + 2), r = Math.min(4, bw / 2, h);
+          return `<path d="M${x},${T + ph} v${-(h - r)} q0,${-r} ${r},${-r} h${bw - 2 * r} q${r},0 ${r},${r} v${h - r} z" fill="${s.color}"/>`;
+        }).join('');
+        return `<g class="ig-hit" tabindex="0" data-tip="${escapeAttr(tip)}"><rect x="${cx - slot / 2}" y="${T}" width="${slot}" height="${ph}" fill="transparent"/>${rects}
+          <text x="${cx}" y="${H - 8}" text-anchor="middle" class="ig-tick">${m.label}</text></g>`;
+      }).join('');
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img">${grid}<line x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}" class="ig-axis"/>${bars}</svg>`;
+    }
+
+    // Garis saldo akhir bulan dengan label di titik akhir.
+    function igLine(months, key, color) {
+      const W = 520, H = 230, L = 44, R = 46, T = 12, B = 26;
+      const vals = months.map(m => m[key]);
+      const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+      const sc = igScale(hi - lo || 1);
+      const unit = sc.ticks[1] || sc.top;
+      const base = Math.floor(lo / unit) * unit, topV = Math.max(base + unit, Math.ceil(hi / unit) * unit);
+      const pw = W - L - R, ph = H - T - B, step = pw / (months.length - 1);
+      const yv = v => T + ph - ((v - base) / (topV - base)) * ph;
+      const gridVals = [];
+      for (let v = base; v <= topV + 1e-9; v += unit) gridVals.push(v);
+      const grid = gridVals.map(v => `<line x1="${L}" x2="${W - R}" y1="${yv(v)}" y2="${yv(v)}" class="${Math.abs(v) < 1e-9 ? 'ig-axis' : 'ig-grid'}"/><text x="${L - 6}" y="${yv(v) + 3}" text-anchor="end" class="ig-tick">${igShort(v)}</text>`).join('');
+      const pts = months.map((m, i) => [L + i * step, yv(m[key])]);
+      const path = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      const last = pts[pts.length - 1];
+      const hits = months.map((m, i) => `<g class="ig-hit ig-pt" tabindex="0" data-tip="${escapeAttr(`Saldo akhir ${formatPeriodLabel(m.ym)}: ${formatRupiah(m[key])}`)}">
+          <rect x="${pts[i][0] - step / 2}" y="${T}" width="${step}" height="${ph}" fill="transparent"/>
+          <circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="4" fill="${color}" class="ig-dot"/>
+          <text x="${pts[i][0]}" y="${H - 8}" text-anchor="middle" class="ig-tick">${m.label}</text></g>`).join('');
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img">${grid}
+        <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${hits}
+        <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="${color}" stroke="var(--ig-surface)" stroke-width="2"/>
+        <text x="${last[0] + 8}" y="${last[1] + 4}" class="ig-endlabel">${igShort(months[months.length - 1][key])}</text></svg>`;
+    }
+
+    // Batang bertumpuk 100% per bulan untuk status pembayaran (warna status + ikon di legenda).
+    function igStackedStatus(rows, keys) {
+      const W = 1100, H = 240, L = 40, R = 8, T = 10, B = 26;
+      const pw = W - L - R, ph = H - T - B, slot = pw / rows.length, bw = Math.min(28, slot - 8);
+      const grid = [0, 50, 100].map(v => { const yy = T + ph - (v / 100) * ph; return `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="ig-grid"/><text x="${L - 6}" y="${yy + 3}" text-anchor="end" class="ig-tick">${v}%</text>`; }).join('');
+      const bars = rows.map((r, i) => {
+        const cx = L + slot * i + slot / 2, total = keys.reduce((s, k) => s + (r.c[k] || 0), 0);
+        let yTop = T + ph;
+        const segs = total ? keys.map(k => {
+          const n = r.c[k] || 0;
+          if (!n) return '';
+          const h = (n / total) * ph;
+          yTop -= h;
+          const gap = h > 3 ? 1 : 0;
+          return `<rect x="${cx - bw / 2}" y="${yTop + gap}" width="${bw}" height="${Math.max(0.5, h - 2 * gap)}" rx="2" fill="var(--ig-${IG_STATUS[k].tone})"/>`;
+        }).join('') : `<rect x="${cx - bw / 2}" y="${T + ph - 2}" width="${bw}" height="2" fill="var(--ig-muted)"/>`;
+        const tip = `${formatPeriodLabel(r.ym)} — ` + (total ? keys.filter(k => r.c[k]).map(k => `${IG_STATUS[k].label}: ${r.c[k]}`).join(' • ') : 'tidak ada kewajiban');
+        return `<g class="ig-hit" tabindex="0" data-tip="${escapeAttr(tip)}"><rect x="${cx - slot / 2}" y="${T}" width="${slot}" height="${ph}" fill="transparent"/>${segs}
+          <text x="${cx}" y="${H - 8}" text-anchor="middle" class="ig-tick">${r.label}</text></g>`;
+      }).join('');
+      return `<div class="overflow-x-auto"><svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" style="min-width:560px" role="img">${grid}${bars}</svg></div>`;
+    }
+
+    function igStatusBadge(key) {
+      const s = IG_STATUS[key];
+      return `<span class="ig-badge" style="background:var(--ig-${s.tone});color:var(--ig-on-${s.tone === 'warning' || s.tone === 'muted' ? s.tone : 'fill'})" aria-hidden="true">${s.icon}</span>`;
+    }
+
+    function igCard(title, sub, body, extraClass = '') {
+      return `<div class="bg-surface border border-theme rounded-2xl p-5 shadow-sm ${extraClass}">
+        <h3 class="font-bold text-sm text-main">${title}</h3>
+        ${sub ? `<p class="text-[11px] text-muted mt-0.5 mb-4">${sub}</p>` : '<div class="mb-4"></div>'}
+        ${body}</div>`;
+    }
+
+    function igTile(label, value, sub) {
+      return `<div class="bg-surface border border-theme rounded-2xl p-4 shadow-sm">
+        <div class="text-[11px] font-bold text-muted">${label}</div>
+        <div class="text-2xl font-extrabold text-main mt-1 ${String(value).includes('Rp') ? 'money-text' : ''}">${value}</div>
+        ${sub ? `<div class="text-[11px] text-muted mt-1">${sub}</div>` : ''}</div>`;
+    }
+
+    // ---------- Perhitungan per pegawai ----------
+    function igPegawaiYear(pegawaiId, year) {
+      const months = MONTH_NAMES.map((m, i) => {
+        const ym = `${year}-${pad2(i + 1)}`;
+        return { ym, label: m, ...igMonthState(pegawaiId, ym) };
+      });
+      const count = k => months.filter(m => m.key === k).length;
+      const paid = months.filter(m => ['awal', 'tepat', 'telat'].includes(m.key));
+      const wajib = months.filter(m => ['awal', 'tepat', 'telat', 'menunggu', 'belum'].includes(m.key));
+      return {
+        months, paid,
+        kontribusi: paid.reduce((s, m) => s + m.nominal, 0),
+        stars: paid.reduce((s, m) => s + (m.stars || 0), 0),
+        awal: count('awal'), tepat: count('tepat'), telat: count('telat'),
+        menunggu: count('menunggu'), belum: count('belum'), wajib: wajib.length,
+        tunggakan: months.filter(m => m.key === 'belum').reduce((s, m) => s + m.nominal, 0)
+      };
+    }
+
+    // ---------- Infografis pegawai ----------
+    function renderInfografisPegawai(year, u) {
+      const me = igPegawaiYear(u.id, year);
+      const cash = igYearCash(year);
+      const share = cash.iuranTahun > 0 ? me.kontribusi / cash.iuranTahun : 0;
+      const onTime = me.awal + me.tepat;
+      const nama = escapeAttr(String(u.nama || '').split(' ')[0]);
+
+      let pesan;
+      if (!me.paid.length) pesan = me.belum ? `Ada ${me.belum} bulan yang belum dibayar. Yuk dilunasi supaya kas tim tetap sehat.` : `Belum ada iuran yang tercatat di tahun ${year}.`;
+      else if (!me.telat && !me.belum) pesan = `Semua iuran Anda di ${year} dibayar tepat waktu. Terima kasih, ${nama}!`;
+      else pesan = `${onTime} dari ${me.paid.length} bulan dibayar tepat waktu${me.belum ? `, dan ${me.belum} bulan belum dibayar` : ''}.`;
+
+      const strip = me.months.map(m => {
+        const s = IG_STATUS[m.key] || IG_STATUS.nonaktif;
+        return `<div class="ig-hit ig-month" tabindex="0" data-tip="${escapeAttr(`${formatPeriodLabel(m.ym)}: ${s.label}${m.nominal ? ' • ' + formatRupiah(m.nominal) : ''}`)}">
+          <div class="text-[10px] font-bold text-muted">${m.label}</div>
+          ${igStatusBadge(m.key || 'nonaktif')}
+          <div class="text-[9px] leading-tight text-muted">${s.label}</div></div>`;
+      }).join('');
+      const legendKeys = ['awal', 'tepat', 'telat', 'menunggu', 'belum', 'nanti'].filter(k => me.months.some(m => m.key === k));
+
+      const pakai = cash.keluarPerKategori.map(([k, v]) => [k, v, share > 0 ? `Porsi iuran Anda ≈ ${formatRupiah(v * share)}` : '']);
+      const besar = [...cash.pengeluaran].sort((a, b) => b.nominal - a.nominal).slice(0, 5);
+
+      return `
+        <div class="ig-hero rounded-3xl p-6 sm:p-8">
+          <div class="text-xs font-bold opacity-90">Kontribusi ${escapeAttr(u.nama)} • ${year}</div>
+          <div class="ig-hero-num money-text mt-2">${formatRupiah(me.kontribusi)}</div>
+          <div class="text-sm font-semibold opacity-95 mt-1">${me.paid.length} bulan lunas${me.wajib ? ` dari ${me.wajib} bulan wajib` : ''}${share > 0 ? ` • ${(share * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}% dari seluruh iuran tim` : ''}</div>
+          <p class="text-xs opacity-90 mt-3 max-w-xl">${pesan}</p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          ${igTile('Tepat waktu', `${onTime} bulan`, `${me.awal} di antaranya lebih awal`)}
+          ${igTile('Terlambat', `${me.telat} bulan`, `Lewat tanggal ${STATE.dueDay || 10}`)}
+          ${igTile('Belum dibayar', `${me.belum} bulan`, me.tunggakan ? formatRupiah(me.tunggakan) : 'Tidak ada tunggakan')}
+          ${igTile('Bintang', `${me.stars.toLocaleString('id-ID')} ⭐`, me.menunggu ? `${me.menunggu} bulan menunggu verifikasi` : 'Dari pembayaran tepat waktu')}
+        </div>
+
+        ${igCard('Ketepatan waktu per bulan', `Batas tepat waktu tanggal ${STATE.dueDay || 10} setiap bulan. Bayar sebelum bulannya mulai dihitung lebih awal.`,
+          `<div class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2">${strip}</div>
+           <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">${legendKeys.map(k => `<span class="inline-flex items-center gap-1.5">${igStatusBadge(k)}${IG_STATUS[k].label}</span>`).join('')}</div>
+           ${igTable(['Bulan', 'Status', 'Nominal', 'Bintang'], me.months.map(m => [formatPeriodLabel(m.ym), (IG_STATUS[m.key] || IG_STATUS.nonaktif).label, m.nominal ? formatRupiah(m.nominal) : '-', m.stars != null ? String(m.stars) : '-']))}`)}
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          ${igCard('Uang kas jadi apa saja?', `Pengeluaran kas tim selama ${year}. Porsi Anda dihitung sebanding dengan bagian iuran Anda.`,
+            igHBars(pakai, { empty: `Belum ada pengeluaran kas di tahun ${year}.` }) +
+            (pakai.length ? igTable(['Kategori', 'Total', 'Porsi Anda'], pakai.map(([k, v]) => [k, formatRupiah(v), share > 0 ? formatRupiah(v * share) : '-'])) : ''), 'lg:col-span-3')}
+          ${igCard('Kas tim ' + year, 'Semua angka dari transaksi yang sudah diverifikasi.',
+            `<div class="space-y-3 text-xs">
+              <div class="flex justify-between"><span class="text-muted">Saldo awal tahun</span><strong class="text-main money-text">${formatRupiah(cash.saldoAwal)}</strong></div>
+              <div class="flex justify-between"><span class="text-muted">Uang masuk</span><strong class="text-main money-text">${formatRupiah(cash.totalMasuk)}</strong></div>
+              <div class="flex justify-between"><span class="text-muted">Uang keluar</span><strong class="text-main money-text">-${formatRupiah(cash.totalKeluar)}</strong></div>
+              <div class="flex justify-between pt-2 border-t border-theme"><span class="font-bold text-main">Saldo akhir</span><strong class="text-main money-text">${formatRupiah(cash.saldoAkhir)}</strong></div>
+            </div>
+            ${besar.length ? `<div class="mt-5 text-[11px] font-bold text-muted mb-2">Pengeluaran terbesar</div>
+              <div class="space-y-2">${besar.map(t => `<div class="flex justify-between gap-3 text-xs"><span class="min-w-0"><span class="block font-semibold text-main truncate">${escapeAttr(t.keterangan || t.kategori)}</span><span class="text-[10px] text-muted">${escapeAttr(t.kategori)} • ${escapeAttr(t.tanggal)}</span></span><strong class="text-main shrink-0 money-text">${formatRupiah(t.nominal)}</strong></div>`).join('')}</div>` : ''}`, 'lg:col-span-2')}
+        </div>`;
+    }
+
+    // ---------- Infografis bendahara (menyeluruh) ----------
+    function renderInfografisBendahara(year) {
+      const cash = igYearCash(year);
+      const wajib = STATE.pegawai.filter(isPegawaiWajibIuran);
+      const per = wajib.map(p => ({ p, d: igPegawaiYear(p.id, year) }));
+      const keys = ['awal', 'tepat', 'telat', 'menunggu', 'belum'];
+      const statusRows = MONTH_NAMES.map((m, i) => {
+        const c = {};
+        per.forEach(({ d }) => { const k = d.months[i].key; if (keys.includes(k)) c[k] = (c[k] || 0) + 1; });
+        return { ym: `${year}-${pad2(i + 1)}`, label: m, c };
+      });
+      const sum = k => per.reduce((s, x) => s + x.d[k], 0);
+      const paidN = sum('awal') + sum('tepat') + sum('telat');
+      const wajibN = sum('wajib');
+      const onTimeN = sum('awal') + sum('tepat');
+      const tunggakan = per.reduce((s, x) => s + x.d.tunggakan, 0);
+
+      const jenjang = STATE.refJenjang.map(j => {
+        let w = 0, l = 0;
+        per.forEach(({ p, d }) => d.months.forEach(m => {
+          if (!['awal', 'tepat', 'telat', 'menunggu', 'belum'].includes(m.key)) return;
+          if (getPegawaiJenjangForMonth(p.id, m.ym).kode !== j.kode) return;
+          w++; if (['awal', 'tepat', 'telat'].includes(m.key)) l++;
+        }));
+        return [j.short || j.label, igPct(l, w), w ? `${l} dari ${w} bulan wajib lunas` : 'Tidak ada kewajiban'];
+      }).filter(r => !r[2].startsWith('Tidak'));
+
+      const nunggak = per.filter(x => x.d.belum > 0).sort((a, b) => b.d.tunggakan - a.d.tunggakan).slice(0, 8);
+      const disiplin = per.filter(x => x.d.paid.length).sort((a, b) => b.d.stars - a.d.stars || b.d.kontribusi - a.d.kontribusi).slice(0, 5);
+      const s1 = 'var(--ig-s1)', s2 = 'var(--ig-s2)';
+
+      return `
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          ${igTile('Saldo akhir ' + year, formatRupiah(cash.saldoAkhir), `Saldo awal ${formatRupiah(cash.saldoAwal)}`)}
+          ${igTile('Uang masuk', formatRupiah(cash.totalMasuk), `Iuran ${formatRupiah(cash.iuranTahun)}`)}
+          ${igTile('Uang keluar', formatRupiah(cash.totalKeluar), `${cash.pengeluaran.length} transaksi`)}
+          ${igTile('Kepatuhan iuran', `${igPct(paidN, wajibN)}%`, `${paidN} dari ${wajibN} bulan wajib lunas`)}
+          ${igTile('Tepat waktu', `${igPct(onTimeN, paidN)}%`, `Tunggakan ${formatRupiah(tunggakan)}`)}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          ${igCard('Arus kas bulanan', 'Uang masuk dan keluar per bulan (tanggal transaksi).',
+            `<div class="mb-2">${igLegend([['Masuk', s1], ['Keluar', s2]])}</div>${igGroupedBars(cash.months, [{ key: 'masuk', label: 'Masuk', color: s1 }, { key: 'keluar', label: 'Keluar', color: s2 }])}
+             ${igTable(['Bulan', 'Masuk', 'Keluar', 'Saldo akhir'], cash.months.map(m => [formatPeriodLabel(m.ym), formatRupiah(m.masuk), formatRupiah(m.keluar), formatRupiah(m.saldo)]))}`)}
+          ${igCard('Saldo kas akhir bulan', 'Saldo berjalan sejak transaksi pertama.', igLine(cash.months, 'saldo', s1))}
+        </div>
+
+        ${igCard('Ketepatan pembayaran per bulan', `Komposisi status iuran ${wajib.length} pegawai wajib. Batas tepat waktu tanggal ${STATE.dueDay || 10}.`,
+          `<div class="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">${keys.map(k => `<span class="inline-flex items-center gap-1.5">${igStatusBadge(k)}${IG_STATUS[k].label}</span>`).join('')}</div>
+           ${igStackedStatus(statusRows, keys)}
+           ${igTable(['Bulan', ...keys.map(k => IG_STATUS[k].label)], statusRows.map(r => [formatPeriodLabel(r.ym), ...keys.map(k => String(r.c[k] || 0))]))}`)}
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          ${igCard('Kepatuhan per jenjang', 'Persentase bulan wajib yang sudah lunas.',
+            igHBars(jenjang, { fmt: v => `${v}%`, empty: 'Belum ada kewajiban iuran.' }) + (jenjang.length ? igTable(['Jenjang', 'Lunas', 'Keterangan'], jenjang.map(r => [r[0], `${r[1]}%`, r[2]])) : ''))}
+          ${igCard('Penggunaan uang kas', `Pengeluaran per kategori selama ${year}.`,
+            igHBars(cash.keluarPerKategori.map(([k, v]) => [k, v, `${igPct(v, cash.totalKeluar)}% dari pengeluaran`]), { color: s2, empty: `Belum ada pengeluaran di tahun ${year}.` }) +
+            (cash.keluarPerKategori.length ? igTable(['Kategori', 'Total', 'Porsi'], cash.keluarPerKategori.map(([k, v]) => [k, formatRupiah(v), `${igPct(v, cash.totalKeluar)}%`])) : ''))}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          ${igCard('Sumber uang masuk', `Pemasukan per kategori selama ${year}.`,
+            igHBars(cash.masukPerKategori.map(([k, v]) => [k, v, `${igPct(v, cash.totalMasuk)}%`]), { empty: `Belum ada pemasukan di tahun ${year}.` }))}
+          ${igCard('Tunggakan terbesar', 'Bulan lewat jatuh tempo yang belum dibayar.',
+            nunggak.length ? `<div class="space-y-2">${nunggak.map(({ p, d }) => `<div class="flex items-center justify-between gap-3 text-xs"><span class="min-w-0"><span class="block font-semibold text-main truncate">${escapeAttr(p.nama)}</span><span class="text-[10px] text-muted">${d.belum} bulan: ${d.months.filter(m => m.key === 'belum').map(m => m.label).join(', ')}</span></span><strong class="text-main shrink-0 money-text">${formatRupiah(d.tunggakan)}</strong></div>`).join('')}</div>`
+              : igEmpty('Tidak ada tunggakan. Mantap!'))}
+          ${igCard('Paling disiplin', 'Bintang terbanyak dari pembayaran tepat waktu.',
+            disiplin.length ? `<div class="space-y-2">${disiplin.map(({ p, d }, i) => `<div class="flex items-center justify-between gap-3 text-xs"><span class="min-w-0"><span class="block font-semibold text-main truncate">${i + 1}. ${escapeAttr(p.nama)}</span><span class="text-[10px] text-muted">${d.awal + d.tepat} tepat waktu • ${d.telat} terlambat</span></span><strong class="text-main shrink-0">${d.stars.toLocaleString('id-ID')} ⭐</strong></div>`).join('')}</div>`
+              : igEmpty('Belum ada pembayaran.'))}
+        </div>`;
+    }
+
+    function setInfografisMode(mode) {
+      IG_MODE = mode;
+      renderInfografisView();
+    }
+
+    function renderInfografisView() {
+      const root = document.getElementById('infografis-content');
+      if (!root) return;
+      const u = STATE.currentUser;
+      const year = STATE.selectedPeriod.split('-')[0] || currentYm().slice(0, 4);
+      const bisaTim = isBendahara(u);
+      const bisaSaya = !isSuperAdmin(u);
+      if (!IG_MODE || (IG_MODE === 'tim' && !bisaTim) || (IG_MODE === 'saya' && !bisaSaya)) IG_MODE = bisaTim ? 'tim' : 'saya';
+
+      const tabs = document.getElementById('infografis-tabs');
+      tabs.classList.toggle('hidden', !(bisaTim && bisaSaya));
+      tabs.querySelectorAll('[data-ig-mode]').forEach(b => {
+        const on = b.getAttribute('data-ig-mode') === IG_MODE;
+        b.classList.toggle('bg-primary', on); b.classList.toggle('text-white', on); b.classList.toggle('text-muted', !on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      document.getElementById('infografis-judul').textContent = IG_MODE === 'tim' ? `Infografis Kas Tim ${year}` : `Infografis Iuran Saya ${year}`;
+      root.innerHTML = IG_MODE === 'tim' ? renderInfografisBendahara(year) : renderInfografisPegawai(year, u);
+    }
+
+    // Tooltip tunggal untuk semua elemen [data-tip] di infografis (hover & fokus keyboard).
+    (function initInfografisTooltip() {
+      const show = (el, x, y) => {
+        const tip = document.getElementById('ig-tip');
+        if (!tip || !el) return;
+        tip.textContent = el.getAttribute('data-tip');
+        tip.classList.remove('hidden');
+        const r = tip.getBoundingClientRect();
+        tip.style.left = Math.max(8, Math.min(window.innerWidth - r.width - 8, x - r.width / 2)) + 'px';
+        tip.style.top = Math.max(8, y - r.height - 12) + 'px';
+      };
+      const hide = () => document.getElementById('ig-tip')?.classList.add('hidden');
+      document.addEventListener('mousemove', e => {
+        const el = e.target.closest && e.target.closest('#view-infografis [data-tip]');
+        if (el) show(el, e.clientX, e.clientY); else hide();
+      });
+      document.addEventListener('focusin', e => {
+        const el = e.target.closest && e.target.closest('#view-infografis [data-tip]');
+        if (!el) return hide();
+        const r = el.getBoundingClientRect();
+        show(el, r.left + r.width / 2, r.top);
+      });
+      document.addEventListener('scroll', hide, true);
+    })();
+
     // Ekspos handler UI yang dipakai langsung oleh atribut onclick.
     Object.assign(window, {
       setTheme, togglePrivacyMode, toggleSidebar, logoutApp,
@@ -3855,7 +4324,7 @@
       commitExcelImport, handleLogoUpload, resetLogos, saveBrandingSettings,
       openQuickSearch, handleQuickSearch, openNotificationsModal, copyRekening,
       handleFilePreview, openModal, closeModal, dismissPWABanner, triggerPWAInstall,
-      viewTxBukti, forceLogoutLocal
+      viewTxBukti, forceLogoutLocal, setInfografisMode
     });
 
     async function bootstrapApp() {
