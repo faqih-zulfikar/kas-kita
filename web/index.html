@@ -709,8 +709,12 @@
                     <select id="in-pegawai" onchange="recalcManualIncomeNominal()" class="w-full px-3.5 py-2 rounded-xl border text-xs"></select>
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-muted mb-1">Pilih Bulan Iuran (Bisa Lebih dari 1)</label>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <label for="in-year" class="text-xs font-semibold text-muted">Pilih Bulan Iuran (Bisa Lebih dari 1)</label>
+                      <select id="in-year" onchange="changeManualIncomeYear(this.value)" aria-label="Tahun iuran" class="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer"></select>
+                    </div>
                     <div id="in-months-checkboxes" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 mt-1"></div>
+                    <p id="in-selected-summary" class="hidden mt-1.5 text-[11px] text-muted"></p>
                   </div>
                 </div>
 
@@ -1099,8 +1103,12 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-muted mb-1.5">Pilih Bulan yang Dibayar (<span class="lbl-selected-year">2026</span>)</label>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="pay-year" class="text-xs font-bold text-muted">Pilih Bulan yang Dibayar</label>
+            <select id="pay-year" onchange="changePaymentYear(this.value)" aria-label="Tahun iuran" class="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer"></select>
+          </div>
           <div id="pay-months-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+          <p id="pay-selected-summary" class="hidden mt-1.5 text-[11px] text-muted"></p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2584,26 +2592,71 @@
       const wajibList = STATE.pegawai.filter(isPegawaiWajibIuran);
       selPeg.innerHTML = wajibList.map(p => `<option value="${p.id}" ${p.id === u.id ? 'selected' : ''}>${p.nama} ${p.id === u.id ? '(Saya Sendiri)' : '(Titip Bayar Rekan)'}</option>`).join('');
 
+      PAY_PICK.selected = new Set();
+      PAY_PICK.year = '';
       renderPaymentMonthCheckboxes(preselectYm);
       openModal('modal-payment');
     }
 
+    // Bulan terpilih di form bayar disimpan lintas tahun, jadi Des 2026 + Jan 2027 bisa dibayar sekaligus.
+    const PAY_PICK = { selected: new Set(), year: '' };
+
+    function yearOptionsHTML(selectedYear) {
+      return getAvailableYears().map(y => `<option value="${y}" ${String(y) === String(selectedYear) ? 'selected' : ''}>${y}</option>`).join('');
+    }
+
+    function isPayMonthOpen(pegawaiId, ym) {
+      const st = getPegawaiMonthStatus(pegawaiId, ym);
+      return !(st.status === 'Approved' || st.status === 'Pending' || st.status === 'Inactive');
+    }
+
+    // Tahun awal form bayar: tahun di bilah atas; bila semua bulannya sudah lunas, loncat ke tahun berikutnya yang masih terbuka.
+    function defaultPaymentYear(pegawaiId) {
+      const base = Number(STATE.selectedPeriod.split('-')[0]) || Number(currentYm().slice(0, 4));
+      const open = (y) => MONTH_NAMES.some((_, i) => isPayMonthOpen(pegawaiId, `${y}-${pad2(i + 1)}`));
+      if (open(base)) return String(base);
+      const later = getAvailableYears().filter(y => y > base).sort((a, b) => a - b).find(open);
+      return String(later || base);
+    }
+
+    function changePaymentYear(year) {
+      PAY_PICK.year = String(year);
+      renderPaymentMonthCheckboxes();
+    }
+
+    function togglePaymentMonth(ym, on) {
+      if (on) PAY_PICK.selected.add(ym); else PAY_PICK.selected.delete(ym);
+      recalcPaymentTotal();
+    }
+
+    function renderSelectedSummary(elId, periods) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.toggle('hidden', periods.length === 0);
+      el.textContent = periods.length ? `Dipilih (${periods.length}): ${periods.map(formatPeriodLabel).join(', ')}` : '';
+    }
+
     function renderPaymentMonthCheckboxes(preselectYm = '') {
       const targetId = document.getElementById('pay-target-pegawai').value;
-      const year = STATE.selectedPeriod.split('-')[0] || '2026';
+      if (PAY_PICK.target !== targetId) { PAY_PICK.target = targetId; PAY_PICK.selected = new Set(); PAY_PICK.year = ''; }
+      if (preselectYm && isPayMonthOpen(targetId, preselectYm)) { PAY_PICK.selected.add(preselectYm); PAY_PICK.year = preselectYm.slice(0, 4); }
+      if (!PAY_PICK.year) PAY_PICK.year = defaultPaymentYear(targetId);
+      const year = PAY_PICK.year;
+      document.getElementById('pay-year').innerHTML = yearOptionsHTML(year);
       const grid = document.getElementById('pay-months-grid');
 
       grid.innerHTML = MONTH_NAMES.map((mName, idx) => {
         const ym = `${year}-${String(idx + 1).padStart(2, '0')}`;
         const st = getPegawaiMonthStatus(targetId, ym);
         const disabled = st.status === 'Approved' || st.status === 'Pending' || st.status === 'Inactive';
-        const checked = ym === preselectYm && !disabled;
+        const checked = PAY_PICK.selected.has(ym) && !disabled;
+        const note = st.status === 'Approved' ? 'Lunas' : st.status === 'Pending' ? 'Menunggu' : st.status === 'Inactive' ? 'Belum aktif' : formatRupiah(st.nominal);
         return `
           <label class="p-2 rounded-xl border border-theme flex items-center gap-1.5 text-[11px] font-bold cursor-pointer ${disabled ? 'opacity-45 bg-surface-2 cursor-not-allowed' : 'bg-surface hover:bg-surface-2'}">
-            <input type="checkbox" class="pay-month-cb rounded" value="${ym}" data-nominal="${st.nominal}" ${disabled ? 'disabled' : ''} ${checked ? 'checked' : ''} onchange="recalcPaymentTotal()" />
+            <input type="checkbox" class="pay-month-cb rounded" value="${ym}" data-nominal="${st.nominal}" ${disabled ? 'disabled' : ''} ${checked ? 'checked' : ''} onchange="togglePaymentMonth(this.value, this.checked)" />
             <div class="leading-tight">
               <div>${mName}</div>
-              <div class="text-[9px] text-muted">${st.status === 'Approved' ? 'Lunas' : formatRupiah(st.nominal)}</div>
+              <div class="text-[9px] text-muted">${note}</div>
             </div>
           </label>
         `;
@@ -2611,20 +2664,27 @@
       recalcPaymentTotal();
     }
 
+    function selectedPaymentPeriods() {
+      const targetId = document.getElementById('pay-target-pegawai').value;
+      return [...PAY_PICK.selected].filter(ym => isPayMonthOpen(targetId, ym)).sort();
+    }
+
     function recalcPaymentTotal() {
-      const cbs = Array.from(document.querySelectorAll('.pay-month-cb:checked'));
-      const total = cbs.reduce((s, cb) => s + (Number(cb.getAttribute('data-nominal')) || 0), 0);
+      const targetId = document.getElementById('pay-target-pegawai').value;
+      const periods = selectedPaymentPeriods();
+      const total = periods.reduce((s, ym) => s + (Number(getPegawaiMonthStatus(targetId, ym).nominal) || 0), 0);
       document.getElementById('pay-nominal').value = total || '';
+      renderSelectedSummary('pay-selected-summary', periods);
 
       const payDate = document.getElementById('pay-tanggal').value;
-      const estStars = cbs.reduce((s, cb) => s + calculateMonthStars(cb.value, payDate), 0);
+      const estStars = periods.reduce((s, ym) => s + calculateMonthStars(ym, payDate), 0);
       document.getElementById('pay-star-preview-val').textContent = `${estStars} ⭐`;
     }
 
     async function submitPegawaiPayment(e) {
       e.preventDefault();
       const targetId = document.getElementById('pay-target-pegawai').value;
-      const periods = Array.from(document.querySelectorAll('.pay-month-cb:checked')).map(cb => cb.value);
+      const periods = selectedPaymentPeriods();
       if (periods.length === 0) {
         showToast('Pilih minimal 1 bulan iuran.', 'error');
         return;
@@ -2752,12 +2812,33 @@
       const wajibPeg = STATE.pegawai.filter(isPegawaiWajibIuran);
       document.getElementById('in-pegawai').innerHTML = wajibPeg.map(p => `<option value="${p.id}">${p.nama}</option>`).join('');
 
-      const year = STATE.selectedPeriod.split('-')[0] || '2026';
+      IN_PICK.selected = new Set();
+      IN_PICK.year = STATE.selectedPeriod.split('-')[0] || currentYm().slice(0, 4);
+      renderManualIncomeMonths();
+      toggleManualIncomePegawaiFields();
+    }
+
+    const IN_PICK = { selected: new Set(), year: '' };
+
+    function renderManualIncomeMonths() {
+      const year = IN_PICK.year;
+      document.getElementById('in-year').innerHTML = yearOptionsHTML(year);
       document.getElementById('in-months-checkboxes').innerHTML = MONTH_NAMES.map((m, i) => {
         const ym = `${year}-${String(i + 1).padStart(2, '0')}`;
-        return `<label class="p-1.5 rounded-lg border border-theme bg-surface text-[10px] font-bold flex items-center gap-1 cursor-pointer"><input type="checkbox" class="in-month-cb" value="${ym}" onchange="recalcManualIncomeNominal()" /><span>${m}</span></label>`;
+        return `<label class="p-1.5 rounded-lg border border-theme bg-surface text-[10px] font-bold flex items-center gap-1 cursor-pointer"><input type="checkbox" class="in-month-cb" value="${ym}" ${IN_PICK.selected.has(ym) ? 'checked' : ''} onchange="toggleManualIncomeMonth(this.value, this.checked)" /><span>${m}</span></label>`;
       }).join('');
-      toggleManualIncomePegawaiFields();
+      renderSelectedSummary('in-selected-summary', [...IN_PICK.selected].sort());
+    }
+
+    function changeManualIncomeYear(year) {
+      IN_PICK.year = String(year);
+      renderManualIncomeMonths();
+    }
+
+    function toggleManualIncomeMonth(ym, on) {
+      if (on) IN_PICK.selected.add(ym); else IN_PICK.selected.delete(ym);
+      renderSelectedSummary('in-selected-summary', [...IN_PICK.selected].sort());
+      recalcManualIncomeNominal();
     }
 
     function toggleManualIncomePegawaiFields() {
@@ -2769,7 +2850,7 @@
 
     function recalcManualIncomeNominal() {
       const pegId = document.getElementById('in-pegawai').value;
-      const checked = Array.from(document.querySelectorAll('.in-month-cb:checked')).map(cb => cb.value);
+      const checked = [...IN_PICK.selected];
       const total = checked.reduce((s, ym) => s + getPegawaiJenjangForMonth(pegId, ym).nominal, 0);
       if (total > 0) document.getElementById('in-nominal').value = total;
     }
@@ -2780,7 +2861,7 @@
       const kat = document.getElementById('in-kategori').value;
       const isIuran = kat === 'Iuran Kas Bulanan';
       const pegId = isIuran ? document.getElementById('in-pegawai').value : '';
-      const periods = isIuran ? Array.from(document.querySelectorAll('.in-month-cb:checked')).map(cb => cb.value) : [];
+      const periods = isIuran ? [...IN_PICK.selected].sort() : [];
 
       if (isIuran && periods.length === 0) {
         showToast('Pilih minimal 1 bulan iuran untuk pegawai.', 'error');
@@ -3761,7 +3842,9 @@
       openAccountModal, toggleAccountPasswordVisibility, submitChangePassword,
       openResetPasswordModal, closeResetPasswordModal, submitResetPassword, copyResetPassword,
       toggleLoginPassword, goToLoginSlide, handleLoginBackgroundUpload, deleteLoginBackground, moveLoginBackground,
-      changeGlobalPeriod, navigateTo, openPaymentModal, renderPaymentMonthCheckboxes,
+      changeGlobalPeriod, changeGlobalYear, changePaymentYear, togglePaymentMonth,
+      changeManualIncomeYear, toggleManualIncomeMonth,
+      navigateTo, openPaymentModal, renderPaymentMonthCheckboxes,
       recalcPaymentTotal, submitPegawaiPayment, processApproval, viewDocModal,
       openEReceiptModal, toggleManualIncomePegawaiFields, recalcManualIncomeNominal,
       submitManualIncome, submitManualExpense, renderMonitoringView, openReminderModal,

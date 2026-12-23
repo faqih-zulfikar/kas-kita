@@ -141,4 +141,6 @@ Ada empat tema: **Default** (hijau toska), **Gelap**, **ICS** (bilah atas putih 
 
 ## Pilihan bulan dan tahun
 
-Bilah atas punya dua pilihan: bulan dan tahun. Daftar tahun dimulai dari data tertua (bulan mulai aktif pegawai, riwayat jenjang, periode atau tanggal transaksi) sampai tahun depan. Tunggakan tahun lalu tetap bisa dibayar, dan iuran tahun depan bisa dibayar di muka. Semua tampilan (dasbor, matriks, laporan BKU, bintang, form bayar) mengikuti tahun yang dipilih. Ganti tahun tetap mempertahankan bulan yang sedang dipilih.
+Bilah atas punya dua pilihan: bulan dan tahun. Daftar tahun dimulai dari data tertua (bulan mulai aktif pegawai, riwayat jenjang, periode atau tanggal transaksi) sampai tahun depan. Tunggakan tahun lalu tetap bisa dibayar, dan iuran tahun depan bisa dibayar di muka. Semua tampilan (dasbor, matriks, laporan BKU, bintang) mengikuti tahun yang dipilih. Ganti tahun tetap mempertahankan bulan yang sedang dipilih.
+
+Form **Konfirmasi Pembayaran Iuran Kas** dan form **Kas Masuk** (kategori Iuran Kas Bulanan) punya pilihan tahun sendiri di samping judul pilihan bulan. Bulan yang dicentang tetap tersimpan saat tahun diganti, jadi Des 2026 dan Jan 2027 bisa dibayar dalam satu transfer; daftar bulan terpilih tampil di bawah kotak bulan. Bila semua bulan di tahun bilah atas sudah lunas, form bayar langsung membuka tahun berikutnya.
