@@ -411,7 +411,8 @@
             <!-- Filter Bulan & Tahun Aktif -->
             <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-theme bg-surface text-xs font-semibold">
               <svg class="w-4 h-4 text-primary-theme shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-              <select id="global-period-select" onchange="changeGlobalPeriod(this.value)" class="bg-transparent border-none text-xs font-bold text-main focus:ring-0 cursor-pointer pr-1"></select>
+              <select id="global-period-select" onchange="changeGlobalPeriod(this.value)" aria-label="Bulan" class="bg-transparent border-none text-xs font-bold text-main focus:ring-0 cursor-pointer pr-1"></select>
+              <select id="global-year-select" onchange="changeGlobalYear(this.value)" aria-label="Tahun" class="bg-transparent border-none text-xs font-bold text-main focus:ring-0 cursor-pointer pr-1"></select>
             </div>
           </div>
         </div>
@@ -2134,12 +2135,45 @@
       const year = STATE.selectedPeriod.split('-')[0] || '2026';
       sel.innerHTML = MONTH_FULL.map((mName, idx) => {
         const val = `${year}-${String(idx + 1).padStart(2, '0')}`;
-        return `<option value="${val}" ${val === STATE.selectedPeriod ? 'selected' : ''}>${mName} ${year}</option>`;
+        return `<option value="${val}" ${val === STATE.selectedPeriod ? 'selected' : ''}>${mName}</option>`;
       }).join('');
+
+      const ySel = document.getElementById('global-year-select');
+      if (ySel) {
+        ySel.innerHTML = getAvailableYears().map(y =>
+          `<option value="${y}" ${String(y) === year ? 'selected' : ''}>${y}</option>`
+        ).join('');
+      }
+    }
+
+    // Tahun yang bisa dipilih: dari data tertua (mulai aktif, periode, tanggal transaksi) sampai tahun depan,
+    // supaya tunggakan tahun lalu tetap bisa dibayar dan iuran tahun depan bisa dibayar di muka.
+    function getAvailableYears() {
+      const now = Number(currentYm().slice(0, 4));
+      let min = now;
+      const cek = (v) => {
+        const y = Number(String(v || '').slice(0, 4));
+        if (y >= 2000 && y < min) min = y;
+      };
+      STATE.pegawai.forEach(p => cek(p.mulaiAktif));
+      STATE.riwayatJenjang.forEach(r => cek(r.mulai));
+      STATE.transaksi.forEach(t => { cek(t.tanggal); (t.periode || []).forEach(cek); });
+      const selected = Number(STATE.selectedPeriod.slice(0, 4)) || now;
+      const lo = Math.min(min, selected), hi = Math.max(now + 1, selected);
+      const years = [];
+      for (let y = hi; y >= lo; y--) years.push(y);
+      return years;
     }
 
     function changeGlobalPeriod(val) {
       STATE.selectedPeriod = val;
+      refreshActiveView();
+    }
+
+    function changeGlobalYear(year) {
+      const month = STATE.selectedPeriod.split('-')[1] || '01';
+      STATE.selectedPeriod = `${year}-${month}`;
+      populateGlobalPeriodSelect();
       refreshActiveView();
     }
 

@@ -138,3 +138,7 @@ Gambar latar dapat dilihat siapa saja yang membuka halaman login, jadi jangan me
 ## Tema tampilan
 
 Ada empat tema: **Default** (hijau toska), **Gelap**, **ICS** (bilah atas putih bergaris emas dan sidebar biru tua) dan **Pink**. Setiap pengguna memilih temanya sendiri di **Akun Saya** (tombol kunci di bilah atas, atau **Akun & Tema** di sidebar). Halaman login juga punya titik tema kecil di bawah form. Pilihan disimpan di browser (`localStorage`, kunci `kaskantor_theme`). Tema musiman lama (Ramadan, Lebaran, Natal, Hari Uang) sudah dihapus: pengguna yang dulu memakai Hari Uang otomatis pindah ke ICS, yang lain ke Default.
+
+## Pilihan bulan dan tahun
+
+Bilah atas punya dua pilihan: bulan dan tahun. Daftar tahun dimulai dari data tertua (bulan mulai aktif pegawai, riwayat jenjang, periode atau tanggal transaksi) sampai tahun depan. Tunggakan tahun lalu tetap bisa dibayar, dan iuran tahun depan bisa dibayar di muka. Semua tampilan (dasbor, matriks, laporan BKU, bintang, form bayar) mengikuti tahun yang dipilih. Ganti tahun tetap mempertahankan bulan yang sedang dipilih.
